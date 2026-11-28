@@ -29,11 +29,27 @@ function stamp(t0,x,y,txt,col,rot=-6,size=80){const p=P(T,t0,.2);if(p<=0)return;
 function attempt(n,y,op=1){label(540,y,'ATTEMPT #'+Math.round(n).toLocaleString('en-US'),{size:40,op,weight:900,sp:.16,fill:AMB});}
 
 /* ---------- hook: hammering a wall called IMPOSSIBLE ---------- */
-function hookScene(t,frozen){const tt=frozen?0:t;const cx=540;ground(SG,1,{op:.5});
-  wallW(150,930,420,1100,frozen?0:P(tt,.4,2.4));const sw=Math.sin(tt*9);const hit=Math.floor(tt*9/(2*Math.PI)+.25);
-  person(360,SG,1.25,{ring:false,arm:[70,-60+sw*40],arm2:[50,-40+sw*30]});hammer(450,SG-200+sw*50,1.1,-70+sw*50);
-  attempt(1247+hit,340);for(let j=0;j<4;j++)cue('thunk',.25+j*.7,.6);}
-
+/* hook: the character builds a wall brick by brick at impossible speed (accelerating, with motion-blur ghosts) */
+const PILE=330,COLS=5,ROWS=5,BW=104,BH=58,WX0=540;
+const tripPhase=t=>3.2*t+1.6*t*t;                       // trips completed; accelerates from ~3 to ~13 bricks/s
+const slot=i=>{const r=Math.floor(i/COLS),c=i%COLS;return[WX0+c*(BW+6)+(r%2?BW/2:0),SG-BH/2-r*(BH+6)];};
+function brickAt(x,y,col='#fff',w=BW,h=BH){add(`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="7" fill="#0b0b0b" stroke="${col}" stroke-width="4" filter="url(#glowS)"/>`);}
+function builderAt(tt){const ph=tripPhase(tt),n=Math.floor(ph),f=ph-n;const [sx_,sy_]=slot(Math.min(n,COLS*ROWS-1));const tx=sx_-90;
+  const x=f<.5?lerp(PILE+60,tx,eio(f*2)):lerp(tx,PILE+60,eio((f-.5)*2));return{x,f,n,sy:sy_};}
+function hookScene(t,frozen){const tt=frozen?0:Math.min(t,3.05);const cx=540;
+  label(cx,560,'BRICK #'+(1247+Math.min(builderAt(tt).n+(builderAt(tt).f>=.5?1:0),COLS*ROWS)).toLocaleString("en-US"),{size:64,op:1,weight:900,sp:.14,fill:AMB});
+  g(`transform="translate(540,1000) scale(1.32) translate(-668,-1130)"`,()=>{ground(SG,1,{op:.5});
+  // brick pile
+  for(let r=0;r<3;r++)for(let c=0;c<3-r;c++)brickAt(PILE-70+c*72+r*36,SG-22-r*44,'#fff',66,38);
+  const b=builderAt(tt);const placed=Math.min(b.n+(b.f>=.5?1:0),COLS*ROWS);
+  for(let i=0;i<placed;i++){const[x,y]=slot(i);const age=(tt-0)-0;brickAt(x,y,i===placed-1?AMB:'#fff');}
+  // speed lines + motion-blur ghosts
+  const spd=frozen?0:clamp((3.2+3.2*tt)/12);for(let j=0;j<10;j++){const y=SG-60-j*26;add(`<line x1="${b.x-40-120*spd}" y1="${y}" x2="${b.x-40-120*spd-160*spd}" y2="${y}" stroke="#fff" stroke-opacity="${.25*spd}" stroke-width="4"/>`);}
+  for(let j=4;j>=1;j--){if(frozen)break;const gb=builderAt(Math.max(0,tt-j*.025));g(`opacity="${.12*(5-j)}"`,()=>person(gb.x,SG,1.15,{ring:false}));}
+  const reach=b.f<.5?[70,lerp(-30,-(SG-b.sy)+40,clamp(b.f*2))]:[50,30];person(b.x,SG,1.15,{ring:false,arm:reach,arm2:[reach[0]-14,reach[1]+10],bob:frozen?0:Math.abs(Math.sin(tt*30))*6});
+  if(b.f<.5)brickAt(b.x+70,SG-150,'#fff',66,38);
+  if(!frozen)for(let i=0;i<24;i++){const tp=(-3.2+Math.sqrt(3.2*3.2+4*1.6*(i+.5)))/(2*1.6);if(tp<3.05)cue('tick',tp,.6);}
+  });cue('whoosh',.05,.5);}
 /* ---------- segments ---------- */
 function stage(vs,t,k,reset){const cx=540;
   if(vs===0||reset){hookScene(reset?0:t,reset);return;}
@@ -81,7 +97,7 @@ function stage(vs,t,k,reset){const cx=540;
 /* ---------- main ---------- */
 S.push({s:0,e:END+1,cam:{zoom:0},draw:()=>{
   const t=T,seg=segAt(t),k=SEG[seg];const reset=seg===NL-1&&t>resetAt;const vs=reset?0:seg;
-  const punch=1+.04*(1-eo(P(t,k,.35)));const shk=(vs===0&&!reset)?Math.sin(t*9)>.9?6:0:0;
+  const punch=1+.04*(1-eo(P(t,k,.35)));const shk=(vs===0&&!reset&&t<3.05)?(((3.2*t+1.6*t*t)%1)>.5&&((3.2*t+1.6*t*t)%1)<.62?5:0):0;
   add(`<circle cx="540" cy="700" r="480" fill="url(#bk)" fill-opacity=".05"/>`);
   g(`transform="translate(${540+shk},800) scale(${punch}) translate(-540,-800)"`,()=>stage(vs,t,k,reset));
   const so=reset?P(t,resetAt,.2):1-P(t,2.8,.3);if(so>0)add(`<g opacity="${so}"><rect x="90" y="140" width="900" height="110" rx="55" fill="#fff" filter="url(#glow)"/><text x="540" y="216" font-size="44" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#000">HOW TO MAKE FAILURE IMPOSSIBLE</text></g>`);
