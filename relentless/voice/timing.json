@@ -1,5 +1,5 @@
 {
- "duration": 27.484,
+ "duration": 29.723,
  "voice": "af_heart",
  "lines": [
   {
@@ -11,68 +11,68 @@
   {
    "i": 1,
    "text": "Not lucky. Not talented. Just relentless.",
-   "start": 3.209,
-   "end": 5.813
+   "start": 3.369,
+   "end": 5.991
   },
   {
    "i": 2,
    "text": "If one attempt fails, make a hundred more.",
-   "start": 6.013,
-   "end": 8.182
+   "start": 6.351,
+   "end": 8.674
   },
   {
    "i": 3,
    "text": "If they outwork you today, outwork them tomorrow.",
-   "start": 8.332,
-   "end": 10.818
+   "start": 8.984,
+   "end": 11.503
   },
   {
    "i": 4,
    "text": "Every hour you put in tilts the odds a little more in your favour.",
-   "start": 11.018,
-   "end": 14.217
+   "start": 11.863,
+   "end": 15.146
   },
   {
    "i": 5,
    "text": "Until it's not a question of if. Just when.",
-   "start": 14.367,
-   "end": 16.808
+   "start": 15.456,
+   "end": 17.936
   },
   {
    "i": 6,
    "text": "The world can ignore talent.",
-   "start": 17.108,
-   "end": 18.618
+   "start": 18.396,
+   "end": 19.906
   },
   {
    "i": 7,
    "text": "It can ignore luck.",
-   "start": 18.718,
-   "end": 19.799
+   "start": 20.166,
+   "end": 21.265
   },
   {
    "i": 8,
    "text": "But it can't ignore someone who refuses to stop.",
-   "start": 19.899,
-   "end": 22.367
+   "start": 21.525,
+   "end": 24.042
   },
   {
    "i": 9,
    "text": "So work like the result is already decided.",
-   "start": 22.667,
-   "end": 25.118
+   "start": 24.502,
+   "end": 27.013
   },
   {
    "i": 10,
    "text": "Then make sure it is.",
-   "start": 25.268,
-   "end": 26.452
+   "start": 27.323,
+   "end": 28.506
   },
   {
    "i": 11,
    "text": "Because remember,",
-   "start": 26.652,
-   "end": 27.484
+   "start": 28.866,
+   "end": 29.723
   }
  ]
 }

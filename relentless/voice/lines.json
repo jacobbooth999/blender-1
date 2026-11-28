@@ -1,14 +1,62 @@
 [
- ["Work so hard, that failing becomes impossible.", 0.25, 1.02],
- ["Not lucky. Not talented. Just relentless.", 0.2, 1.04],
- ["If one attempt fails, make a hundred more.", 0.15, 1.06],
- ["If they outwork you today, outwork them tomorrow.", 0.2, 1.06],
- ["Every hour you put in tilts the odds a little more in your favour.", 0.15, 1.08],
- ["Until it's not a question of if. Just when.", 0.3, 1.02],
- ["The world can ignore talent.", 0.1, 1.06],
- ["It can ignore luck.", 0.1, 1.06],
- ["But it can't ignore someone who refuses to stop.", 0.3, 1.02],
- ["So work like the result is already decided.", 0.15, 1.04],
- ["Then make sure it is.", 0.2, 1.0],
- ["Because remember,", 0.0, 1.08]
+[
+"Work so hard, that failing becomes impossible.",
+0.41,
+0.98
+],
+[
+"Not lucky. Not talented. Just relentless.",
+0.36,
+1.0
+],
+[
+"If one attempt fails, make a hundred more.",
+0.31,
+1.02
+],
+[
+"If they outwork you today, outwork them tomorrow.",
+0.36,
+1.02
+],
+[
+"Every hour you put in tilts the odds a little more in your favour.",
+0.31,
+1.04
+],
+[
+"Until it's not a question of if. Just when.",
+0.46,
+0.98
+],
+[
+"The world can ignore talent.",
+0.26,
+1.02
+],
+[
+"It can ignore luck.",
+0.26,
+1.02
+],
+[
+"But it can't ignore someone who refuses to stop.",
+0.46,
+0.98
+],
+[
+"So work like the result is already decided.",
+0.31,
+1.0
+],
+[
+"Then make sure it is.",
+0.36,
+0.96
+],
+[
+"Because remember,",
+0.0,
+1.04
+]
 ]
