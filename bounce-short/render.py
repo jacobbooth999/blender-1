@@ -38,8 +38,8 @@ def smooth_bump(t, a, b, c, d):
 
 def camera(t):
     ph = 2 * math.pi * t / C.DURATION
-    if C.PROFILE == "grow":
-        import grow as GR
+    if C.PROFILE in ("grow", "snake"):
+        GR = __import__(C.PROFILE)
         kc = GR.ring_count(t)
         rc = (kc - 1 + 0.75) * C.D
         ap = GR.apex_for(kc)
@@ -356,7 +356,7 @@ def frame_state_elise(t):
 
 
 def frame_state_grow(t):
-    import grow as GR
+    GR = __import__(C.PROFILE)
     h, vis, ci = GR.state(t)
     po = C.plate_offset(t)
     y = C.REST_Y + h + np.where(h <= 0, po, 0.0)
@@ -388,7 +388,7 @@ def frame_state_grow(t):
 
 
 def frame_state(t):
-    if C.PROFILE == "grow":
+    if C.PROFILE in ("grow", "snake"):
         return frame_state_grow(t)
     if C.PROFILE == "elise":
         return frame_state_elise(t)
@@ -426,8 +426,8 @@ def render(t, scale=1.0):
     ytop = C.PLATE_TOP + po
     img = np.zeros((H, W, 3), np.float32)
     kind = np.zeros((H, W), np.uint8); gw = np.zeros((H, W), np.float32)
-    if C.PROFILE == "grow":
-        import grow as GR
+    if C.PROFILE in ("grow", "snake"):
+        GR = __import__(C.PROFILE)
         rc = (GR.ring_count(t) - 1 + 0.75) * C.D
         background_hex(img, kind, gw, pos, right, up, fwd, f, cx, cy, rc, ytop, C.D, *glows, rc)
         bpx = f * C.BR / np.linalg.norm(pos)

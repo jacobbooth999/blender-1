@@ -248,3 +248,13 @@ if PROFILE == "grow":
     heights = _gr.heights
     plate_offset = _gr.plate_offset
     landing_events = _gr.landing_events
+
+
+if PROFILE == "snake":
+    import snake as _sn
+    X, Z, RING, N, R = _sn.X, _sn.Z, _sn.RING, _sn.N, _sn.R
+    K = _sn.K_END
+    CYCLES, DURATION, NFRAMES, T0S = _sn.CYCLES, _sn.DURATION, _sn.NFRAMES, _sn.T0S
+    heights = _sn.heights
+    plate_offset = _sn.plate_offset
+    landing_events = _sn.landing_events
