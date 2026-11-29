@@ -36,8 +36,8 @@ def env(t, a, b, c, d):
 
 def drive(t):
     """rigid amplitude, rigid freq, dome amplitude, checker amplitude, mode freq"""
-    a0 = 0.20 * env(t, 0.6, 2.5, 9.0, 10.5) + 0.05 * env(t, 9.0, 10.5, 16.5, 18.0)
-    a1 = 0.16 * env(t, 9.0, 11.0, 16.5, 18.5)
+    a0 = 0.20 * env(t, 0.6, 2.5, 9.0, 11.5) + 0.05 * env(t, 9.0, 11.0, 16.5, 18.0)
+    a1 = 0.20 * env(t, 7.5, 9.5, 16.5, 18.5)
     a2 = 0.17 * env(t, 17.0, 19.0, 23.5, 25.0)
     return a0, 1.6, a1, a2, 1.75
 
