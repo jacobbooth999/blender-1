@@ -21,11 +21,11 @@ def ease_out(x):
 
 
 SEGMENTS = [
-    dict(n=10, soap=(0.74, 0.62, 0.93), bg=(0.89, 0.85, 0.97), d0=0.80, d1=0.62),
-    dict(n=50, soap=(0.56, 0.88, 0.74), bg=(0.84, 0.95, 0.90), d0=0.32, d1=0.19),
-    dict(n=100, soap=(1.00, 0.70, 0.62), bg=(0.99, 0.89, 0.85), d0=0.17, d1=0.12),
+    dict(n=10, soap=(0.74, 0.62, 0.93), bg=(0.89, 0.85, 0.97), d0=0.52, d1=0.40),
+    dict(n=50, soap=(0.56, 0.88, 0.74), bg=(0.84, 0.95, 0.90), d0=0.21, d1=0.13),
+    dict(n=100, soap=(1.00, 0.70, 0.62), bg=(0.99, 0.89, 0.85), d0=0.125, d1=0.09),
 ]
-INTRO, HOLD, TRANS, OUTRO = 1.0, 0.8, 1.5, 2.8
+INTRO, HOLD, TRANS, OUTRO = 0.7, 0.6, 1.3, 2.6
 
 
 # ---------- resting angles: each slice leans on the previous one (2-D SAT collision) ----------
@@ -69,7 +69,7 @@ def build():
         for k in range(n):
             D = s["d0"] + (s["d1"] - s["d0"]) * k / max(1, n - 1)
             chops.append(dict(t0=t, contact=t + 0.30 * D, bottom=t + 0.62 * D, t1=t + D,
-                              tf=min(0.32, max(0.14, 0.5 * D + 0.08)), D=D))
+                              tf=min(0.28, max(0.12, 0.5 * D + 0.07)), D=D))
             t += D
         s["chops"] = chops
         s["end"] = t
@@ -175,10 +175,10 @@ def knife(si, t):
 def camera_target_x(t):
     si = seg_at(t)
     s = SEGMENTS[si]
-    x = cut_x_smooth(s, t) + 0.18
+    x = cut_x_smooth(s, t) + 0.30
     if si > 0:
         p = SEGMENTS[si - 1]
-        xp = cut_x_smooth(p, t) + 0.18
+        xp = cut_x_smooth(p, t) + 0.30
         e = ease((t - p["exit"]) / TRANS)
         x = xp * (1 - e) + x * e
     return x

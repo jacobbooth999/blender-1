@@ -13,15 +13,16 @@ W0, H0 = 1080, 1920
 SS = 2
 LKEY = np.array([-0.55, 1.0, 0.5]); LKEY /= np.linalg.norm(LKEY)
 LFILL = np.array([0.7, 0.45, 0.35]); LFILL /= np.linalg.norm(LFILL)
-SHX0, SHX1, SHZ0, SHZ1, SHRES = -1.8, 1.8, -2.0, 1.1, 0.004
+SHX0, SHX1, SHZ0, SHZ1, SHRES = -2.8, 1.8, -2.0, 1.3, 0.004
 FONT_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 FONT_M = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 
 
 def camera(t):
-    az = math.radians(24 + 2.0 * math.sin(t * 0.21))
-    el = math.radians(40 + 1.0 * math.sin(t * 0.17))
-    dist = 2.35 - 0.04 * math.sin(t * 0.13)
+    # portrait framing: look down the bar's length, bar runs up the screen, slices pile toward the bottom
+    az = math.radians(70 + 2.0 * math.sin(t * 0.21))
+    el = math.radians(50 + 1.0 * math.sin(t * 0.17))
+    dist = 2.15 - 0.04 * math.sin(t * 0.13)
     tgt = np.array([TL.camera_target_x(t), 0.07, 0.0])
     pos = tgt + dist * np.array([math.cos(el) * math.sin(az), math.sin(el), math.cos(el) * math.cos(az)])
     fwd = tgt - pos; fwd /= np.linalg.norm(fwd)
@@ -296,10 +297,10 @@ def text_overlay(img, t, si):
         lab = f"{s['n']} chops"
         layer = Image.new("RGBA", pil.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(layer)
         w1 = dl.textlength(lab, font=f1)
-        dl.text(((Wd - w1) / 2, 250 * sc), lab, font=f1, fill=ink + (int(200 * a_in),))
+        dl.text(((Wd - w1) / 2, 120 * sc), lab, font=f1, fill=ink + (int(200 * a_in),))
         num = f"{n_now}"
         w2 = dl.textlength(num, font=f2)
-        dl.text(((Wd - w2) / 2, 310 * sc), num, font=f2, fill=ink + (int(255 * a_in),))
+        dl.text(((Wd - w2) / 2, 172 * sc), num, font=f2, fill=ink + (int(255 * a_in),))
         pil = Image.alpha_composite(pil.convert("RGBA"), layer).convert("RGB")
     if si == len(TL.SEGMENTS) - 1:
         a = TL.ease((t - s["end"] - 0.6) / 0.5)
@@ -319,7 +320,7 @@ def text_overlay(img, t, si):
 
 def render(t, scale=1.0):
     W = int(W0 * scale) * SS; H = int(H0 * scale) * SS
-    f = 1720.0 * scale * SS; cx, cy = W / 2, H / 2
+    f = 1650.0 * scale * SS; cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
     cen, half, theta, mat, ext, col, bg, si = scene(t)
     cth = np.cos(theta); sth = np.sin(theta)
@@ -328,6 +329,8 @@ def render(t, scale=1.0):
     for i in range(len(cen)):
         cs = corners(cen[i], half[i], theta[i]) - pos
         zc = cs @ fwd
+        if (zc <= 0.01).all():
+            rects[i] = [-10, -5, -10, -5]; continue
         if (zc <= 0.01).any():
             rects[i] = [0, W, 0, H]; continue
         sx = cx + f * (cs @ right) / zc; sy = cy - f * (cs @ up) / zc
