@@ -63,6 +63,8 @@ ticks /= np.abs(ticks).max()
 kick = np.zeros(LEN, np.float32)
 kt = np.arange(int(0.6 * SR)) / SR
 for c in C.CYCLES:
+    if c["name"] == "drop":
+        continue
     big = c["name"] == "finale"
     f = 42 + 70 * np.exp(-kt / 0.035)
     ph = 2 * np.pi * np.cumsum(f) / SR

@@ -405,7 +405,7 @@ def frame_state(t):
     col = col * (1 + 0.9 * flash) + flash * 0.35
     # glow wave from latest launch
     glow_r, glow_a = 0.0, 0.0
-    if ci >= 0:
+    if ci >= 0 and C.CYCLES[ci]["name"] != "drop":
         tau = t - C.CYCLES[ci]["t0"]
         glow_r = tau * 7.0
         glow_a = 0.55 * math.exp(-tau * 2.2) * (1.8 if C.CYCLES[ci]["name"] == "finale" else 1.0)

@@ -83,6 +83,30 @@ if PROFILE == "song":
     ]
 
 
+if PROFILE == "drop":
+    # opens with every ball high up; rings are released centre-first, fall, and bounce into the beat
+    PRE = 0.0
+    DROP_H = 4.2
+    SCHEDULE = [
+        ("drop",     0.00, P),
+        ("wave2",    0.30, P),
+        ("terraces", 0.42, P),
+        ("bell",     0.52, P),
+        ("twinring", 0.60, P),
+        ("invbell",  0.66, P),
+        ("crown",    0.72, P),
+        ("wave2",    0.80, P),
+        ("terraces", 0.84, P),
+        ("bell",     0.86, P),
+        ("twinring", 0.84, P),
+        ("alt",      0.70, P),
+        ("ripple2",  0.86, P),
+        ("crown",    0.86, P),
+        ("invbell",  0.86, P),
+        ("finale",   0.00, 2.05),
+    ]
+
+
 def layout():
     xs, zs, us, ths, rings = [], [], [], [], []
     for k in range(K):
@@ -104,7 +128,7 @@ def pattern(name):
     """Every pattern depends only on distance from the centre, so shapes stay perfectly
     round/symmetric at all times (including the rebound hops, which use the same f)."""
     u = U
-    if name in ("sync", "finale"):
+    if name in ("sync", "finale", "drop"):
         return np.zeros(N)
     if name == "dome":
         return u
@@ -122,6 +146,18 @@ def pattern(name):
         return (RING % 2).astype(float)
     if name == "alt2":        # pairs of rings high / low
         return ((RING // 2) % 2).astype(float)
+    if name == "bell":        # centre lands first -> bell rising in the middle on the rebound
+        return np.exp(-u ** 2 / 0.12)
+    if name == "invbell":
+        return 1 - np.exp(-u ** 2 / 0.12)
+    if name == "terraces":    # stepped ziggurat
+        return np.floor(u * 3.999) / 3
+    if name == "wave2":
+        return 0.5 - 0.5 * np.cos(4 * np.pi * u)
+    if name == "twinring":    # two ring-shaped crests
+        return 1 - np.maximum(np.exp(-((u - 0.33) ** 2) / 0.008), np.exp(-((u - 0.78) ** 2) / 0.008))
+    if name == "crown":
+        return 0.5 + 0.5 * u * np.cos(6 * np.pi * u)
     raise ValueError(name)
 
 
@@ -139,6 +175,15 @@ def build():
             q = 0.7 * q + 0.3 * (1 - U)   # few landing groups: spread each group into a chord
         # earliest lander (highest f) -> lowest note; for sync: by radius
         note = np.round((1 - q) * (Q - 1)).astype(int) if span > 1e-6 else np.round(q * (Q - 1)).astype(int)
+        if name == "drop":
+            rel = 0.045 * RING                                  # centre released first
+            tfall = np.sqrt(2 * DROP_H / G)
+            land = rel + tfall
+            period = float(land.max()) + 0.30                  # outer ring still rebounds a little
+            cyc.append(dict(name=name, t0=t, T=land, tmax=period, period=period, hops=None, rel=rel,
+                            note=np.round(U * (Q - 1)).astype(int), chord=i % 4))
+            t += period
+            continue
         if name == "finale":
             hops = [tmax * E ** k for k in range(1, 7 if SONG is None else 6)]
             period = tmax + sum(hops)
@@ -174,6 +219,14 @@ def heights(t):
     tau = t - c["t0"]
     v = G * T / 2
     h = np.zeros(N)
+    if c["name"] == "drop":
+        rel = c["rel"]
+        fall = tau - rel
+        h = np.where(fall < 0, DROP_H, DROP_H - 0.5 * G * np.maximum(fall, 0) ** 2)
+        reb = tau >= T
+        th = c["period"] - T[reb]; t2 = tau - T[reb]
+        h[reb] = 0.5 * G * t2 * (th - t2)
+        return np.maximum(h, 0), ci
     a = tau < T
     h[a] = v[a] * tau - 0.5 * G * tau ** 2
     if c["hops"] is None:
@@ -213,6 +266,10 @@ def landing_events():
         notes = np.array(chord_notes(c["chord"]))[c["note"]]
         t_land = c["t0"] + c["T"]
         out.append((t_land, np.arange(N), notes, np.ones(N)))
+        if c["name"] == "drop":
+            out[-1] = (c["t0"] + c["T"], np.arange(N), notes, np.ones(N))
+            out.append((np.full(N, c["t0"] + c["period"]), np.arange(N), notes, np.full(N, 0.45)))
+            continue
         if c["hops"] is None:
             sel = (c["tmax"] - c["T"]) > 0.02  # rebounders land again on the beat
             out.append((np.full(sel.sum(), c["t0"] + c["tmax"]), np.where(sel)[0], notes[sel], np.full(sel.sum(), 0.45)))
