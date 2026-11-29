@@ -38,6 +38,22 @@ def smooth_bump(t, a, b, c, d):
 
 def camera(t):
     ph = 2 * math.pi * t / C.DURATION
+    if C.PROFILE == "grow":
+        import grow as GR
+        kc = GR.ring_count(t)
+        rc = (kc - 1 + 0.75) * C.D
+        ap = GR.apex_for(kc)
+        fin = GR.CYCLES[-1]["t0"]
+        push = smooth_bump(t, fin - 0.6, fin + 0.6, fin + 1.6, fin + 3.5)
+        az = math.radians(30 * math.sin(ph))  # hexagon: a little more turn to show the facets
+        el = math.radians(33 + 3 * math.sin(2 * ph) + 2 * push)
+        dist = 3.9 * rc + 0.9 * ap + 0.6 + 1.2 * push
+        tgt = np.array([0.0, C.PLATE_TOP + 0.42 * ap + 0.8 * push, 0.0])
+        pos = tgt + dist * np.array([math.cos(el) * math.sin(az), math.sin(el), math.cos(el) * math.cos(az)])
+        fwd = tgt - pos; fwd /= np.linalg.norm(fwd)
+        right = np.cross(fwd, [0, 1, 0]); right /= np.linalg.norm(right)
+        up = np.cross(right, fwd)
+        return pos, right, up, fwd
     fin = C.CYCLES[-1]["t0"]
     if C.PROFILE == "elise":
         import elise as EL
@@ -158,6 +174,114 @@ def background(img, kind, gw, pos, right, up, fwd, f, cx, cy, PR, ytop, D, glow_
 
 
 @njit(cache=True, fastmath=True)
+def hex_side(ox, oy, oz, dx, dy, dz, a, ytop):
+    """ray vs hexagonal prism side walls; returns (t, nx, nz) or t<0."""
+    enter = -1e30; ext = 1e30; bnx = 0.0; bnz = 0.0
+    for j in range(3):
+        ang = math.radians(30.0 + 60.0 * j)
+        nx = math.cos(ang); nz = math.sin(ang)
+        oj = ox * nx + oz * nz; dj = dx * nx + dz * nz
+        if abs(dj) < 1e-9:
+            if abs(oj) > a: return -1.0, 0.0, 0.0
+            continue
+        t1 = (-a - oj) / dj; t2 = (a - oj) / dj
+        tn = min(t1, t2); tf = max(t1, t2)
+        if tn > enter:
+            enter = tn
+            sg = -1.0 if dj > 0 else 1.0
+            bnx = nx * sg; bnz = nz * sg
+        ext = min(ext, tf)
+    if enter < ext and enter > 1e-4:
+        y = oy + enter * dy
+        if 0.0 <= y <= ytop: return enter, bnx, bnz
+    return -1.0, 0.0, 0.0
+
+
+@njit(cache=True, fastmath=True)
+def hex_side_color(nx, nz, y, ytop):
+    lam = max(0.0, -0.6 * nx + 0.8 * nz)
+    v = 0.018 + 0.06 * lam
+    v *= 0.55 + 0.45 * (y / ytop)
+    e = (ytop - y) / 0.02
+    if e < 1.0: v += 0.10 * (1 - e) * (0.4 + 0.6 * lam)
+    return v
+
+
+@njit(cache=True, fastmath=True)
+def hexproj(x, z):
+    m = 0.0
+    for j in range(3):
+        ang = math.radians(30.0 + 60.0 * j)
+        m = max(m, abs(x * math.cos(ang) + z * math.sin(ang)))
+    return m
+
+
+@njit(cache=True, fastmath=True)
+def background_hex(img, kind, gw, pos, right, up, fwd, f, cx, cy, Rc, ytop, D, glow_r, glow_a, glow_s, glow_col, spotR):
+    H, W = kind.shape
+    ox, oy, oz = pos[0], pos[1], pos[2]
+    a = Rc * 0.8660254
+    for py in range(H):
+        for px in range(W):
+            aa = (px - cx) / f; bb = -(py - cy) / f
+            dx = fwd[0] + aa * right[0] + bb * up[0]
+            dy = fwd[1] + aa * right[1] + bb * up[1]
+            dz = fwd[2] + aa * right[2] + bb * up[2]
+            n = math.sqrt(dx * dx + dy * dy + dz * dz)
+            dx /= n; dy /= n; dz /= n
+            r = 0.0; g = 0.0; bl = 0.0; k = 0; w = 0.0
+            hit = False
+            if dy < 0:
+                t = (ytop - oy) / dy
+                x = ox + t * dx; z = oz + t * dz
+                pj = hexproj(x, z)
+                if pj < a:
+                    hit = True; k = 2
+                    hd = pj / 0.8660254
+                    base = 0.060 + 0.035 * (1 - hd / Rc)
+                    m = (hd / D) % 1.0
+                    ridge = math.exp(-((m - 0.5) ** 2) / (2 * 0.06 ** 2))
+                    groove = math.exp(-(m ** 2) / (2 * 0.07 ** 2)) + math.exp(-((1 - m) ** 2) / (2 * 0.07 ** 2))
+                    v = base * (0.8 + 0.6 * ridge - 0.35 * groove)
+                    s = dx * -0.35 + (-dy) * 0.75 + dz * -0.55
+                    v += 0.035 * max(0.0, s) ** 6
+                    e = (a - pj) / 0.03
+                    if e < 1.0:
+                        v += 0.12 * (1 - e)
+                    r = v; g = v; bl = v * 1.08
+                    for gi in range(glow_r.shape[0]):
+                        if glow_a[gi] > 0:
+                            gg = glow_a[gi] * math.exp(-((hd - glow_r[gi]) ** 2) / (2 * glow_s[gi] ** 2)) * (0.35 + 0.65 * ridge)
+                            r += gg * glow_col[gi, 0]; g += gg * glow_col[gi, 1]; bl += gg * glow_col[gi, 2]
+            if not hit:
+                ts, nx, nz = hex_side(ox, oy, oz, dx, dy, dz, a, ytop)
+                if ts > 0:
+                    hit = True; k = 3
+                    v = hex_side_color(nx, nz, oy + ts * dy, ytop)
+                    r = v; g = v; bl = v * 1.1
+            if not hit:
+                if dy < 0:
+                    t = -oy / dy
+                    x = ox + t * dx; z = oz + t * dz
+                    rr = math.sqrt(x * x + z * z)
+                    k = 1
+                    spot = math.exp(-(rr * rr) / (2 * (spotR * 1.25) ** 2))
+                    v = 0.004 + 0.022 * spot
+                    r = v; g = v; bl = v * 1.15
+                    w = 0.55 * math.exp(-max(0.0, rr - Rc) / (0.8 * spotR + 0.3))
+                    ts, nx, nz = hex_side(x, 0.0, z, dx, -dy, dz, a, ytop)
+                    if ts > 0:
+                        v2 = hex_side_color(nx, nz, -ts * dy, ytop)
+                        r += w * v2; g += w * v2; bl += w * v2 * 1.1
+                        w = 0.0
+                else:
+                    v = 0.006 + 0.006 * max(0.0, 1 - bb)
+                    r = v; g = v; bl = v * 1.2
+            img[py, px, 0] = r; img[py, px, 1] = g; img[py, px, 2] = bl
+            kind[py, px] = k; gw[py, px] = w
+
+
+@njit(cache=True, fastmath=True)
 def draw_balls(img, sx, sy, sr, col, order, gain, Lx, Ly, Lz):
     H, W = img.shape[0], img.shape[1]
     Hx = Lx; Hy = Ly; Hz = Lz + 1.0
@@ -231,7 +355,41 @@ def frame_state_elise(t):
     return y, col, po, (np.array(gr), np.array(ga), np.array(gs), np.array(gc, float)), flash
 
 
+def frame_state_grow(t):
+    import grow as GR
+    h, vis, ci = GR.state(t)
+    po = C.plate_offset(t)
+    y = C.REST_Y + h + np.where(h <= 0, po, 0.0)
+    c = GR.CYCLES[max(ci, 0)]
+    col = GR.colors(h, c["apex"])
+    flash = 0.0
+    fin = GR.CYCLES[-1]
+    tl = t - (fin["t0"] + fin["tmax"])
+    if tl >= 0:
+        flash = math.exp(-tl * 3.2)
+        col = col * (1 + 0.7 * flash) + 0.3 * flash
+    gr, ga, gs, gc = [], [], [], []
+    if ci >= 0:
+        tau = t - c["t0"]
+        gr.append(tau * 5.0); ga.append(0.5 * math.exp(-tau * 2.2)); gs.append(0.22)
+        gc.append(GR.colors(np.zeros(1), 1.0)[0] if False else [1.0, 0.3, 0.85])
+        # newest ring lights its groove when it lands
+        if ci > 0:
+            pc = GR.CYCLES[ci - 1]
+            if pc["new"] >= 0:
+                k = pc["new"]; amp = math.exp(-tau / 0.35)
+                kc_col = GR.colors(np.zeros(GR.N), 1.0)[np.argmax(GR.RING == k)]
+                gr.append(k * C.D); ga.append(1.4 * amp); gs.append(0.06); gc.append(list(kc_col))
+    if tl >= 0:
+        gr.append(tl * 5.0); ga.append(1.2 * math.exp(-tl * 1.5)); gs.append(0.3); gc.append([1.0, 0.9, 0.6])
+    if not gr:
+        gr, ga, gs, gc = [0.0], [0.0], [0.1], [[0, 0, 0]]
+    return y, col, po, (np.array(gr), np.array(ga), np.array(gs), np.array(gc, float)), flash, vis
+
+
 def frame_state(t):
+    if C.PROFILE == "grow":
+        return frame_state_grow(t)
     if C.PROFILE == "elise":
         return frame_state_elise(t)
     h, ci = C.heights(t)
@@ -262,12 +420,20 @@ def render(t, scale=1.0):
     f = 1820.0 * scale * SS
     cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
-    y, col, po, glows, flash = frame_state(t)
+    st = frame_state(t)
+    y, col, po, glows, flash = st[:5]
+    vis = st[5] if len(st) > 5 else np.ones(C.N)
     ytop = C.PLATE_TOP + po
     img = np.zeros((H, W, 3), np.float32)
     kind = np.zeros((H, W), np.uint8); gw = np.zeros((H, W), np.float32)
-    background(img, kind, gw, pos, right, up, fwd, f, cx, cy, C.PLATE_R, ytop, C.D,
-               *glows)
+    if C.PROFILE == "grow":
+        import grow as GR
+        rc = (GR.ring_count(t) - 1 + 0.75) * C.D
+        background_hex(img, kind, gw, pos, right, up, fwd, f, cx, cy, rc, ytop, C.D, *glows, rc)
+        bpx = f * C.BR / np.linalg.norm(pos)
+    else:
+        background(img, kind, gw, pos, right, up, fwd, f, cx, cy, C.PLATE_R, ytop, C.D, *glows)
+        bpx = 7.0 * scale * SS
     L = np.array([-0.45, 0.62, 0.64]); L /= np.linalg.norm(L)
 
     def pts(yy):
@@ -278,8 +444,8 @@ def render(t, scale=1.0):
     sx, sy, zc = project(P, pos, right, up, fwd, f, cx, cy)
     refl = np.zeros_like(img)
     order = np.argsort(-zc)
-    draw_balls(refl, sx, sy, f * C.BR / zc, col.astype(np.float64), order, 1.0, L[0], -L[1], L[2])
-    refl = cv2.GaussianBlur(refl, (0, 0), 2.5 * scale * SS)
+    draw_balls(refl, sx, sy, f * C.BR / zc * vis, col.astype(np.float64), order, 1.0, L[0], -L[1], L[2])
+    refl = cv2.GaussianBlur(refl, (0, 0), max(1.0, 0.36 * bpx))
     m = (kind == 1).astype(np.float32) * gw
     img += refl * m[..., None]
 
@@ -288,15 +454,15 @@ def render(t, scale=1.0):
     sx, sy, zc = project(P, pos, right, up, fwd, f, cx, cy)
     gl = np.zeros_like(img)
     order = np.argsort(-zc)
-    draw_balls(gl, sx, sy, f * C.BR / zc, col.astype(np.float64), order, 1.0, L[0], -L[1], L[2])
-    gl = cv2.GaussianBlur(gl, (0, 0), 5.0 * scale * SS)
+    draw_balls(gl, sx, sy, f * C.BR / zc * vis, col.astype(np.float64), order, 1.0, L[0], -L[1], L[2])
+    gl = cv2.GaussianBlur(gl, (0, 0), max(2.0, 0.72 * bpx))
     img += gl * (kind == 2)[..., None] * 0.28
 
     # 3) real balls
     P = pts(y)
     sx, sy, zc = project(P, pos, right, up, fwd, f, cx, cy)
     order = np.argsort(-zc)
-    draw_balls(img, sx, sy, f * C.BR / zc, col.astype(np.float64), order, 1.0, L[0], L[1], L[2])
+    draw_balls(img, sx, sy, f * C.BR / zc * vis, col.astype(np.float64), order, 1.0, L[0], L[1], L[2])
 
     # downsample, bloom, tonemap
     img = cv2.resize(img, (W // SS, H // SS), interpolation=cv2.INTER_AREA)

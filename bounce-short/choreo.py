@@ -238,3 +238,13 @@ if PROFILE == "elise":
     plate_offset = _el.plate_offset
     DURATION = _el.DURATION
     NFRAMES = _el.NFRAMES
+
+
+if PROFILE == "grow":
+    import grow as _gr
+    X, Z, RING, N, R = _gr.X, _gr.Z, _gr.RING, _gr.N, _gr.R
+    K = _gr.K_END
+    CYCLES, DURATION, NFRAMES, T0S = _gr.CYCLES, _gr.DURATION, _gr.NFRAMES, _gr.T0S
+    heights = _gr.heights
+    plate_offset = _gr.plate_offset
+    landing_events = _gr.landing_events
