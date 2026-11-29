@@ -6,8 +6,9 @@ import math
 import numpy as np
 
 FPS = 30
-RAD = 0.16                         # round soap log radius
-L, W, H = 1.0, 2 * RAD, 2 * RAD   # log length (x), width (z), height (y)
+L, W, H = 1.0, 0.42, 0.22         # classic soap bar (x length, z width, y height)
+ROUND = 0.075                      # edge rounding radius (pillow-shaped bar)
+SHELL = 0.022                      # thickness of the outer colour layer
 KEEP = 0.10                        # stub left over at the end
 LEAN_GAP = 0.09                    # chain spacing = slice thickness + LEAN_GAP
 SEG_DX = -4.0                      # each new bar sits further left; the camera pans to it
@@ -22,11 +23,12 @@ def ease_out(x):
 
 
 SEGMENTS = [
-    dict(n=10, design=0, soap=(0.55, 0.40, 0.85), bg=(0.88, 0.85, 0.97), d0=0.52, d1=0.40),   # galaxy swirl
-    dict(n=50, design=1, soap=(1.00, 0.62, 0.18), bg=(0.99, 0.95, 0.84), d0=0.21, d1=0.13),   # citrus
-    dict(n=100, design=2, soap=(0.95, 0.40, 0.48), bg=(0.86, 0.95, 0.90), d0=0.125, d1=0.09), # watermelon
+    # soap = outside colour, inner = inside colour
+    dict(n=10, design=0, soap=(0.62, 0.45, 0.92), inner=(1.00, 0.97, 0.90), bg=(0.89, 0.86, 0.97), d0=0.45, d1=0.36),
+    dict(n=50, design=0, soap=(0.36, 0.80, 0.66), inner=(1.00, 0.88, 0.40), bg=(0.86, 0.95, 0.91), d0=0.20, d1=0.13),
+    dict(n=100, design=0, soap=(1.00, 0.50, 0.62), inner=(0.62, 0.86, 1.00), bg=(0.99, 0.90, 0.90), d0=0.125, d1=0.09),
 ]
-INTRO, HOLD, TRANS, OUTRO = 0.7, 0.6, 1.3, 2.6
+INTRO, HOLD, TRANS, OUTRO = 0.0, 0.6, 1.3, 2.6   # cutting starts on frame 0
 
 
 # ---------- resting angles: each slice leans on the previous one (2-D SAT collision) ----------
@@ -155,6 +157,7 @@ def knife(si, t):
     high = H + min(0.38, max(0.07, 0.55 * c["D"]))
     if t < c["t0"]:
         lift = high + 2.2 * (1 - ease((t - (c["t0"] - 0.5)) / 0.5))
+        if si == 0: lift = high      # video opens with the knife already poised
     elif t < c["contact"]:
         lift = high - (high - H) * ease((t - c["t0"]) / (c["contact"] - c["t0"]))
     elif t < c["bottom"]:

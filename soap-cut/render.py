@@ -89,6 +89,54 @@ def ray_ocyl(ox, oy, oz, dx, dy, dz, c, h, ct, st):
 
 
 @njit(cache=True, fastmath=True)
+def sd_bar(x, y, z, bx, by, bz, rr):
+    qx = abs(x) - bx + rr; qy = abs(y) - by + rr; qz = abs(z) - bz + rr
+    ox_ = max(qx, 0.0); oy_ = max(qy, 0.0); oz_ = max(qz, 0.0)
+    return math.sqrt(ox_ * ox_ + oy_ * oy_ + oz_ * oz_) + min(max(qx, max(qy, qz)), 0.0) - rr
+
+
+@njit(cache=True, fastmath=True)
+def sd_piece(lx, ly, lz, hx, xl, bx, by, bz, rr):
+    return max(sd_bar(lx + xl, ly, lz, bx, by, bz, rr), abs(lx) - hx)
+
+
+@njit(cache=True, fastmath=True)
+def march_piece(ox, oy, oz, dx, dy, dz, c, h, ct, st, xl, bx, by, bz, rr):
+    t0, _, _, _, _, _ = ray_obox(ox, oy, oz, dx, dy, dz, c, h, ct, st)
+    if t0 <= 0: return -1.0, 0.0, 0.0, 0.0
+    rx, ry, rz = ox - c[0], oy - c[1], oz - c[2]
+    lox = rx * ct + ry * st; loy = -rx * st + ry * ct; loz = rz
+    ldx = dx * ct + dy * st; ldy = -dx * st + dy * ct; ldz = dz
+    tmax = t0 + 2.0 * math.sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2])
+    tt = t0
+    for _k in range(80):
+        px_ = lox + tt * ldx; py_ = loy + tt * ldy; pz_ = loz + tt * ldz
+        d = sd_piece(px_, py_, pz_, h[0], xl, bx, by, bz, rr)
+        if d < 1.5e-4: return tt, px_, py_, pz_
+        tt += max(d, 1e-4)
+        if tt > tmax: break
+    return -1.0, 0.0, 0.0, 0.0
+
+
+@njit(cache=True, fastmath=True)
+def blade_profile(u, v):
+    """chef's knife outline in blade coords: u 0 heel(handle) -> 1 tip, v 0 edge -> 1 spine"""
+    ve = 0.0 if u < 0.55 else 0.16 * ((u - 0.55) / 0.45) ** 2
+    vs = 1.0 if u < 0.58 else 1.0 - 0.84 * ((u - 0.58) / 0.42) ** 1.4
+    return ve, vs
+
+
+@njit(cache=True, fastmath=True)
+def ray_blade(ox, oy, oz, dx, dy, dz, c, h, ct, st):
+    tt, ax, sg, qx, qy, qz = ray_obox(ox, oy, oz, dx, dy, dz, c, h, ct, st)
+    if tt <= 0: return tt, ax, sg, qx, qy, qz
+    u = (qz + h[2]) / (2 * h[2]); v = (qy + h[1]) / (2 * h[1])
+    ve, vs = blade_profile(u, v)
+    if v < ve or v > vs or u > 1.0: return -1.0, -1, 0.0, 0.0, 0.0, 0.0
+    return tt, ax, sg, qx, qy, qz
+
+
+@njit(cache=True, fastmath=True)
 def mixc(a0, a1, a2, b0, b1, b2, t):
     return a0 + (b0 - a0) * t, a1 + (b1 - a1) * t, a2 + (b2 - a2) * t
 
@@ -155,8 +203,8 @@ def hashn(x, y, z):
 
 
 @njit(cache=True, fastmath=True)
-def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, xlog, design, tile_start, tile_list, TS, ntx,
-           bg, shadow, sh0x, sh0z, shres, Lk, Lf):
+def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, col2, xlog, design, tile_start, tile_list, TS, ntx,
+           bg, shadow, sh0x, sh0z, shres, Lk, Lf, BX, BY, BZ, RR, SHELL):
     H, W = img.shape[0], img.shape[1]
     nb = cen.shape[0]
     ox, oy, oz = pos[0], pos[1], pos[2]
@@ -171,7 +219,12 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
             best = 1e30; bi = -1; bax = 0; bsg = 0.0; lpx = 0.0; lpy = 0.0; lpz = 0.0
             for q in range(tile_start[tile], tile_start[tile + 1]):
                 i = tile_list[q]
-                if mat[i] == 4:
+                if mat[i] == 5:
+                    tt, qx, qy, qz = march_piece(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i], xlog[i], BX, BY, BZ, RR)
+                    ax = 0; sg = 0.0
+                elif mat[i] == 1:
+                    tt, ax, sg, qx, qy, qz = ray_blade(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
+                elif mat[i] == 4:
                     tt, ax, sg, qx, qy, qz = ray_ocyl(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
                 else:
                     tt, ax, sg, qx, qy, qz = ray_obox(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
@@ -186,7 +239,53 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
                 nn = [0.0, 0.0, 0.0]; nn[bax] = bsg
                 m = mat[bi]
                 vx, vy, vz = -dx, -dy, -dz
-                if m == 4:
+                if m == 5:
+                    hx = hb[0]; xl = xlog[bi]; e_ = 4e-4
+                    gx_ = sd_piece(lpx + e_, lpy, lpz, hx, xl, BX, BY, BZ, RR) - sd_piece(lpx - e_, lpy, lpz, hx, xl, BX, BY, BZ, RR)
+                    gy_ = sd_piece(lpx, lpy + e_, lpz, hx, xl, BX, BY, BZ, RR) - sd_piece(lpx, lpy - e_, lpz, hx, xl, BX, BY, BZ, RR)
+                    gz_ = sd_piece(lpx, lpy, lpz + e_, hx, xl, BX, BY, BZ, RR) - sd_piece(lpx, lpy, lpz - e_, hx, xl, BX, BY, BZ, RR)
+                    gl_ = math.sqrt(gx_ * gx_ + gy_ * gy_ + gz_ * gz_) + 1e-12
+                    l0, l1, l2 = gx_ / gl_, gy_ / gl_, gz_ / gl_
+                    nx = l0 * ct - l1 * st; ny = l0 * st + l1 * ct; nz = l2
+                    sdb = sd_bar(lpx + xl, lpy, lpz, BX, BY, BZ, RR)
+                    is_cut = (abs(lpx) - hx) > sdb - 2e-4 and sdb < -2e-4
+                    face_ext = not is_cut
+                    # outer layer vs inner core (visible on cut faces as a ring)
+                    k_in = smoothstep(-SHELL + 0.002, -SHELL - 0.002, sdb)
+                    c0 = col[bi, 0] + (col2[bi, 0] - col[bi, 0]) * k_in
+                    c1 = col[bi, 1] + (col2[bi, 1] - col[bi, 1]) * k_in
+                    c2 = col[bi, 2] + (col2[bi, 2] - col[bi, 2]) * k_in
+                    ao = 1.0
+                    if ny < 0.9:
+                        ao *= 1 - 0.30 * math.exp(-p1 / 0.02)
+                    shd = 1.0
+                    for j in range(nb):
+                        if mat[j] == 1:
+                            ts, _, _, _, _, _ = ray_blade(p0 + nx * 1e-4, p1 + ny * 1e-4, p2 + nz * 1e-4, Lk[0], Lk[1], Lk[2], cen[j], half[j], cth[j], sth[j])
+                        elif mat[j] == 2:
+                            ts, _, _, _, _, _ = ray_obox(p0 + nx * 1e-4, p1 + ny * 1e-4, p2 + nz * 1e-4, Lk[0], Lk[1], Lk[2], cen[j], half[j], cth[j], sth[j])
+                        else:
+                            continue
+                        if ts > 0: shd = 0.55
+                    ndl = nx * Lk[0] + ny * Lk[1] + nz * Lk[2]
+                    dif = max(0.0, (ndl + 0.25) / 1.25)
+                    fil = max(0.0, nx * Lf[0] + ny * Lf[1] + nz * Lf[2])
+                    amb = 0.44 + 0.14 * ny
+                    hx_, hy_, hz_ = Lk[0] + vx, Lk[1] + vy, Lk[2] + vz
+                    hn = math.sqrt(hx_ * hx_ + hy_ * hy_ + hz_ * hz_)
+                    ndh = max(0.0, (nx * hx_ + ny * hy_ + nz * hz_) / hn)
+                    ndv = max(0.0, nx * vx + ny * vy + nz * vz)
+                    if face_ext:
+                        spec = 0.32 * ndh ** 60 + 0.07 * (1 - ndv) ** 4
+                        tex = 1.0
+                    else:
+                        spec = 0.06 * ndh ** 12
+                        tex = 1.03 + 0.04 * (hashn(math.floor(lpx / 0.002), math.floor(lpy / 0.002), math.floor(lpz / 0.002)) - 0.5)
+                    lit = (amb + 0.70 * dif * shd + 0.18 * fil) * ao
+                    r = c0 * tex * lit + spec * shd + 0.09 * math.sqrt(c0) * (1 - ndv) ** 2
+                    g = c1 * tex * lit + spec * shd + 0.09 * math.sqrt(c1) * (1 - ndv) ** 2
+                    bl = c2 * tex * lit + spec * shd + 0.09 * math.sqrt(c2) * (1 - ndv) ** 2
+                elif m == 4:
                     R = hb[1]; hx = hb[0]
                     if bax == 0:
                         l0, l1, l2 = 0.0, lpy / R, lpz / R
@@ -302,11 +401,13 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
                     grad = 0.5 + 0.5 * math.sin((p1 * 3.0 + (p0 + p2) * 1.3) * 3.14159)
                     env = 0.62 + 0.22 * grad + 0.25 * max(0.0, ry) + 0.9 * soft
                     brush = 0.96 + 0.04 * math.sin((p0 + p2) * 900.0)
+                    u_ = (lpz + hb[2]) / (2 * hb[2]); v_ = (lpy + hb[1]) / (2 * hb[1])
+                    ve_, vs_ = blade_profile(u_, v_)
+                    de = (v_ - ve_) * 2 * hb[1]; dsp = (vs_ - v_) * 2 * hb[1]
                     edge = 0.0
-                    for ob in range(3):
-                        if ob == bax: continue
-                        dd = min(lp[ob] + hb[ob], hb[ob] - lp[ob])
-                        if dd < 0.006: edge = max(edge, 1 - dd / 0.006)
+                    if de < 0.012: edge = max(edge, 1 - de / 0.012)
+                    if dsp < 0.004: edge = max(edge, 0.6 * (1 - dsp / 0.004))
+                    if de < 0.03: edge = max(edge, 0.25 * (1 - de / 0.03))   # honed bevel band
                     for c in range(3):
                         v = (0.10 + 0.72 * env * brush) * (0.8 + 0.2 * bg[c]) + 0.45 * edge
                         if c == 0: r = v
@@ -318,8 +419,9 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
                     hx, hy, hz = Lk[0] - dx, Lk[1] - dy, Lk[2] - dz
                     hn = math.sqrt(hx * hx + hy * hy + hz * hz)
                     sp = 0.35 * max(0.0, (nx * hx + ny * hy + nz * hz) / hn) ** 40
-                    v = 0.035 + 0.06 * ndl
-                    r = v + sp; g = v * 0.95 + sp; bl = v * 0.9 + sp
+                    grain = 0.85 + 0.15 * math.sin(p0 * 40.0 + p2 * 140.0 + math.sin(p1 * 90.0) * 2.0)
+                    v = (0.10 + 0.16 * ndl) * grain
+                    r = v * 1.0 + sp; g = v * 0.62 + sp; bl = v * 0.40 + sp
             else:
                 if dy < 0:
                     t = -oy / dy
@@ -375,18 +477,19 @@ def scene(t):
     segs = [si]
     if si > 0 and t < TL.SEGMENTS[si - 1]["exit"] + TL.TRANS:
         segs.append(si - 1)
-    CEN, HALF, THETA, MAT, EXT, COL, XLG, DES = [], [], [], [], [], [], [], []
+    CEN, HALF, THETA, MAT, EXT, COL, XLG, DES, COL2 = [], [], [], [], [], [], [], [], []
     for s in segs:
         c, h, th, ext, xl = TL.boxes(s, t)
         CEN.append(c); HALF.append(h); THETA.append(th); EXT.append(ext)
-        MAT.append(np.full(len(c), 4, np.int64)); COL.append(np.tile(TL.SEGMENTS[s]["soap"], (len(c), 1)))
+        MAT.append(np.full(len(c), 5, np.int64)); COL.append(np.tile(TL.SEGMENTS[s]["soap"], (len(c), 1)))
+        COL2.append(np.tile(TL.SEGMENTS[s]["inner"], (len(c), 1)))
         XLG.append(xl); DES.append(np.full(len(c), TL.SEGMENTS[s]["design"], np.int64))
         k = TL.knife(s, t)
         if k is not None:
             lo, hi = k
             CEN.append((lo + hi) / 2); HALF.append((hi - lo) / 2); THETA.append(np.zeros(2))
             EXT.append(np.zeros((2, 6), bool)); MAT.append(np.array([1, 2])); COL.append(np.zeros((2, 3)))
-            XLG.append(np.zeros(2)); DES.append(np.zeros(2, np.int64))
+            XLG.append(np.zeros(2)); DES.append(np.zeros(2, np.int64)); COL2.append(np.zeros((2, 3)))
     bg = np.array(TL.SEGMENTS[si]["bg"])
     if si > 0:
         a = TL.SEGMENTS[si - 1]["exit"]
@@ -394,7 +497,8 @@ def scene(t):
         bg = np.array(TL.SEGMENTS[si - 1]["bg"]) * (1 - x) + bg * x
     th = np.concatenate(THETA)
     return (np.concatenate(CEN), np.concatenate(HALF), th, np.concatenate(MAT), np.concatenate(EXT),
-            np.concatenate(COL).astype(np.float64), bg, si, np.concatenate(XLG), np.concatenate(DES))
+            np.concatenate(COL).astype(np.float64), bg, si, np.concatenate(XLG), np.concatenate(DES),
+            np.concatenate(COL2).astype(np.float64))
 
 
 def shadow_map(cen, half, theta, x0, mat):
@@ -407,8 +511,23 @@ def shadow_map(cen, half, theta, x0, mat):
         if cs[:, 0].max() < x0 + SHX0 - 1 or cs[:, 0].min() > x0 + SHX1 + 1: continue
         px = (cs[:, 0] + sx * cs[:, 1] - x0 - SHX0) / SHRES
         pz = (cs[:, 2] + sz * cs[:, 1] - SHZ0) / SHRES
+        if mat[i] == 5:   # rounded soap: shrink the shadow outline a little at the corners
+            cxp = px.mean(); czp = pz.mean()
+            px = cxp + (px - cxp) * 0.94; pz = czp + (pz - czp) * 0.94
         hull = cv2.convexHull(np.stack([px, pz], 1).astype(np.float32)).astype(np.int32)
         cv2.fillConvexPoly(cast, hull, 1.0)
+        if mat[i] == 1:   # pointy blade outline
+            pts3 = []
+            for k in range(13):
+                u = k / 12; ve = 0.0 if u < 0.55 else 0.16 * ((u - 0.55) / 0.45) ** 2
+                pts3.append((u, ve))
+            for k in range(12, -1, -1):
+                u = k / 12; vs = 1.0 if u < 0.58 else 1.0 - 0.84 * ((u - 0.58) / 0.42) ** 1.4
+                pts3.append((u, vs))
+            P = np.array([[cen[i, 0], cen[i, 1] - half[i, 1] + v * 2 * half[i, 1], cen[i, 2] - half[i, 2] + u * 2 * half[i, 2]] for u, v in pts3])
+            px = (P[:, 0] + sx * P[:, 1] - x0 - SHX0) / SHRES; pz = (P[:, 2] + sz * P[:, 1] - SHZ0) / SHRES
+            cv2.fillPoly(cast, [np.stack([px, pz], 1).astype(np.int32)], 1.0)
+            continue
         if mat[i] == 4 and abs(math.cos(theta[i])) > 0.97:   # log lying on its side: thin contact line
             x0p = (cen[i, 0] - half[i, 0] - x0 - SHX0) / SHRES; x1p = (cen[i, 0] + half[i, 0] - x0 - SHX0) / SHRES
             z0p = (cen[i, 2] - 0.3 * half[i, 2] - SHZ0) / SHRES; z1p = (cen[i, 2] + 0.3 * half[i, 2] - SHZ0) / SHRES
@@ -467,9 +586,9 @@ def text_overlay(img, t, si):
 
 def render(t, scale=1.0):
     W = int(W0 * scale) * SS; H = int(H0 * scale) * SS
-    f = 1950.0 * scale * SS; cx, cy = W / 2, H / 2
+    f = 1800.0 * scale * SS; cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
-    cen, half, theta, mat, ext, col, bg, si, xlog, design = scene(t)
+    cen, half, theta, mat, ext, col, bg, si, xlog, design, col2 = scene(t)
     cth = np.cos(theta); sth = np.sin(theta)
     sth[np.abs(theta) < 1e-12] = 0.0
     rects = np.zeros((len(cen), 4))
@@ -486,12 +605,12 @@ def render(t, scale=1.0):
     keep |= mat != 0
     x0 = TL.camera_target_x(t)
     sh = shadow_map(cen, half, theta, x0, mat)
-    cen, half, cth, sth, mat, ext, col, rects, xlog, design = cen[keep], half[keep], cth[keep], sth[keep], mat[keep], ext[keep], col[keep], rects[keep], xlog[keep], design[keep]
+    cen, half, cth, sth, mat, ext, col, rects, xlog, design, col2 = cen[keep], half[keep], cth[keep], sth[keep], mat[keep], ext[keep], col[keep], rects[keep], xlog[keep], design[keep], col2[keep]
     TS = 32
     start, lst, ntx = build_tiles(rects, H, W, TS)
     img = np.zeros((H, W, 3), np.float32)
-    kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, xlog, design, start, lst, TS, ntx,
-           bg, sh, x0 + SHX0, SHZ0, SHRES, LKEY, LFILL)
+    kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, col2, xlog, design, start, lst, TS, ntx,
+           bg, sh, x0 + SHX0, SHZ0, SHRES, LKEY, LFILL, TL.L / 2, TL.H / 2, TL.W / 2, TL.ROUND, TL.SHELL)
     img = cv2.resize(img, (W // SS, H // SS), interpolation=cv2.INTER_AREA)
     h2, w2 = img.shape[:2]
     yy, xx = np.mgrid[0:h2, 0:w2].astype(np.float32)
