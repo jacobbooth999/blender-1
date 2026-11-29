@@ -105,7 +105,12 @@ pad /= np.abs(pad).max()
 fade = np.minimum(1, tt / 0.5) * np.minimum(1, (C.DURATION - tt) / 0.6)
 pad *= fade
 
-mix = 0.75 * ticks + 0.45 * kick + 0.7 * boom + 0.10 * pad
+if C.SONG is None:
+    mix = 0.75 * ticks + 0.45 * kick + 0.7 * boom + 0.10 * pad
+else:
+    # song version: the song supplies drums + harmony; we add the landing ticks and a finale impact
+    mix = 0.75 * ticks + 0.5 * boom
+    mix[:, :int(0.25 * SR)] *= np.linspace(0, 1, int(0.25 * SR))
 # reverb
 ir_t = np.arange(int(1.8 * SR)) / SR
 ir = np.stack([rng.normal(0, 1, len(ir_t)), rng.normal(0, 1, len(ir_t))]) * np.exp(-ir_t / 0.45)
@@ -114,6 +119,15 @@ ir /= np.sqrt((ir ** 2).sum(axis=1, keepdims=True))
 wet = np.stack([fftconvolve(mix[ch], ir[ch])[:LEN] for ch in range(2)])
 out = mix + 0.35 * wet
 out = np.tanh(out / np.abs(out).max() * 1.4) / np.tanh(1.4) * 0.9
+SONG_WAV = os.environ.get("SONG_WAV")
+if SONG_WAV:
+    with wave.open(SONG_WAV) as f:
+        song = np.frombuffer(f.readframes(f.getnframes()), np.int16).reshape(-1, 2).T / 32768
+    song = song[:, :LEN]; song = np.pad(song, ((0, 0), (0, LEN - song.shape[1])))
+    song = song / np.abs(song).max() * 0.85
+    out = song + 0.42 * out
+    out = np.tanh(out * 1.1) / np.tanh(1.1) * 0.95
+fo = int(0.4 * SR); out[:, -fo:] *= np.linspace(1, 0, fo)
 pcm = (out.T * 32767).astype(np.int16)
 with wave.open(OUT, "wb") as f:
     f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(pcm.tobytes())

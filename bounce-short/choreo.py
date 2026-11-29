@@ -51,6 +51,38 @@ SCHEDULE = [
 ]
 
 
+import os, json
+PROFILE = os.environ.get("PROFILE", "default")
+SONG = None
+if PROFILE == "song":
+    # Beat-synced version: every launch is a bar downbeat, every landing lands on a
+    # 16th note of the song's grid, ticks use the song key's major pentatonic.
+    SONG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "song", "song_config.json")))
+    P = SONG["bar"]
+    G = 24.0 / P ** 2          # apex ~3 units for a one-bar flight
+    PRE = SONG["bar0"] - SONG["t_start"]
+    E = 0.5                    # finale hops halve: 1/2, 1/4, 1/8 bar ... stay on the grid
+    PENTA = [8, 10, 0, 3, 5]   # Ab major pentatonic
+    CHORDS = [PENTA] * 4
+    SCHEDULE = [
+        ("sync",    0 / 16, P),
+        ("dome",    4 / 16, P),
+        ("funnel",  6 / 16, P),
+        ("dome",    8 / 16, P),
+        ("funnel", 10 / 16, P),
+        ("ripple", 12 / 16, P),
+        ("donut",  12 / 16, P),
+        ("alt",     8 / 16, P),
+        ("dome",   14 / 16, P),
+        ("funnel", 14 / 16, P),
+        ("ripple2", 13 / 16, P),
+        ("volcano", 14 / 16, P),
+        ("alt2",   12 / 16, P),
+        ("donut",  14 / 16, P),
+        ("finale",  0.0, P),
+    ]
+
+
 def layout():
     xs, zs, us, ths, rings = [], [], [], [], []
     for k in range(K):
@@ -98,6 +130,8 @@ def build():
     t = PRE
     for i, (name, s, tmax) in enumerate(SCHEDULE):
         f = pattern(name)
+        if SONG is not None:
+            f = np.round(s * f * 16) / 16 / max(s, 1e-9) if s > 0 else f  # quantise to 16th notes
         T = tmax * (1 - s * f)
         span = f.max() - f.min()
         q = (f - f.min()) / span if span > 1e-6 else U.copy()
@@ -106,7 +140,7 @@ def build():
         # earliest lander (highest f) -> lowest note; for sync: by radius
         note = np.round((1 - q) * (Q - 1)).astype(int) if span > 1e-6 else np.round(q * (Q - 1)).astype(int)
         if name == "finale":
-            hops = [tmax * E ** k for k in range(1, 7)]
+            hops = [tmax * E ** k for k in range(1, 7 if SONG is None else 6)]
             period = tmax + sum(hops)
         else:
             hops = None
@@ -114,6 +148,8 @@ def build():
         cyc.append(dict(name=name, t0=t, T=T, tmax=tmax, period=period, hops=hops, note=note, chord=i % 4))
         t += period
     end = cyc[-1]["t0"] + cyc[-1]["period"] + TAIL
+    if SONG is not None:
+        end = SONG["t_end"] - SONG["t_start"]
     return cyc, end
 
 
