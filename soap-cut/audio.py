@@ -99,23 +99,27 @@ def whoosh(dur, lo=300, hi=1600):
     return out_ * np.sin(np.pi * tt / dur) ** 2
 
 
+def land_sound(th, first):
+    """slice tipping onto the table / onto the previous slice: thick = soapy tock, thin = light tap"""
+    n = int(0.10 * SR); tt = np.arange(n) / SR
+    w = min(1.0, th / 0.09)                       # 1 = thick slice, ~0.1 = paper thin
+    f1 = 330 + 520 * (1 - w)
+    x = (np.sin(2 * np.pi * f1 * tt) * np.exp(-tt / (0.010 + 0.022 * w)) * (0.4 + 0.6 * w)
+         + np.sin(2 * np.pi * f1 * 2.6 * tt) * np.exp(-tt / 0.006) * 0.3
+         + bp(rng.normal(0, 1, n), 1500, 9000) * np.exp(-tt / (0.0015 + 0.002 * w)) * 0.6)
+    return x * (1.0 if not first else 1.2) * (0.5 + 0.5 * w)
+
+
 for ev in TL.sound_events():
     if ev["kind"] == "cut":
         dur = ev["t_end"] - ev["t"]
-        pan = np.clip(ev["x"] / TL.L * 0.9, -0.6, 0.6)
-        add(cut_sound(dur, ev["size"], ev["ax"] == "y"), ev["t"], pan, 0.9)
-        add(whoosh(ev["t"] - ev["approach"], 500, 2500) * 0.06, ev["approach"], pan)
-        if ev["ax"] != "y":
-            add(board_tap(), ev["t_end"], pan, 0.55)
-        else:
-            add(whoosh(0.35, 1500, 5000) * 0.12, ev["t_end"], 0.0)
-    elif ev["kind"] == "sep":
-        add(tick(2600 + rng.uniform(-200, 200), 900, 0.22), ev["t"], rng.uniform(-0.3, 0.3))
+        add(cut_sound(dur, ev["n"]), ev["t"], 0.0, 0.9)
+        add(whoosh(max(0.05, ev["t"] - ev["approach"]), 500, 2500) * 0.05, ev["approach"], 0.0)
+        add(board_tap(), ev["t_end"], -0.05, 0.45)
+    elif ev["kind"] == "land":
+        add(land_sound(ev["th"], ev["first"]), ev["t"], 0.35, 0.8)
     elif ev["kind"] == "whoosh":
-        add(whoosh(ev["dur"]) * 0.22, ev["t"], -0.2)
-    elif ev["kind"] == "tick":
-        for j in range(ev["n"]):
-            add(tick(rng.uniform(2800, 4200), rng.uniform(650, 1000), 0.18), ev["t"] + rng.uniform(0, 0.03), rng.uniform(-0.7, 0.7))
+        add(whoosh(ev["dur"]) * 0.22, ev["t"], 0.2)
 
 # quiet room tone so it never drops to digital silence
 room = lp(rng.normal(0, 1, (2, out.shape[1])), 3000) * 0.0025
