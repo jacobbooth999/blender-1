@@ -6,7 +6,8 @@ import math
 import numpy as np
 
 FPS = 30
-L, W, H = 1.0, 0.5, 0.25          # bar size (x, z, y)
+RAD = 0.16                         # round soap log radius
+L, W, H = 1.0, 2 * RAD, 2 * RAD   # log length (x), width (z), height (y)
 KEEP = 0.10                        # stub left over at the end
 LEAN_GAP = 0.09                    # chain spacing = slice thickness + LEAN_GAP
 SEG_DX = -4.0                      # each new bar sits further left; the camera pans to it
@@ -21,9 +22,9 @@ def ease_out(x):
 
 
 SEGMENTS = [
-    dict(n=10, soap=(0.74, 0.62, 0.93), bg=(0.89, 0.85, 0.97), d0=0.52, d1=0.40),
-    dict(n=50, soap=(0.56, 0.88, 0.74), bg=(0.84, 0.95, 0.90), d0=0.21, d1=0.13),
-    dict(n=100, soap=(1.00, 0.70, 0.62), bg=(0.99, 0.89, 0.85), d0=0.125, d1=0.09),
+    dict(n=10, design=0, soap=(0.55, 0.40, 0.85), bg=(0.88, 0.85, 0.97), d0=0.52, d1=0.40),   # galaxy swirl
+    dict(n=50, design=1, soap=(1.00, 0.62, 0.18), bg=(0.99, 0.95, 0.84), d0=0.21, d1=0.13),   # citrus
+    dict(n=100, design=2, soap=(0.95, 0.40, 0.48), bg=(0.86, 0.95, 0.90), d0=0.125, d1=0.09), # watermelon
 ]
 INTRO, HOLD, TRANS, OUTRO = 0.7, 0.6, 1.3, 2.6
 
@@ -115,10 +116,10 @@ def boxes(si, t):
     s = SEGMENTS[si]
     th, d, X = s["th"], s["d"], s["X"]
     k = chops_done(s, t)
-    C, Hh, TH, EXT = [], [], [], []
+    C, Hh, TH, EXT, XL = [], [], [], [], []
     e = bar_end(s, k)
     C.append([X + (-L / 2 + e) / 2, H / 2, 0.0]); Hh.append([(e + L / 2) / 2, H / 2, W / 2]); TH.append(0.0)
-    EXT.append([True, k == 0, True, True, True, True])
+    EXT.append([True, k == 0, True, True, True, True]); XL.append((-L / 2 + e) / 2)
     for j in range(k):                      # slice j (0-based), cut by chop j
         c = s["chops"][j]
         pivot = bar_end(s, j)               # its right/bottom edge when it was cut
@@ -137,7 +138,8 @@ def boxes(si, t):
         cx = pivot + lx * ca + ly * sa; cy = -lx * sa + ly * ca
         C.append([X + cx, cy, 0.0]); Hh.append([th / 2, H / 2, W / 2]); TH.append(-a)
         EXT.append([False, j == 0, True, True, True, True])
-    return np.array(C), np.array(Hh), np.array(TH), np.array(EXT)
+        XL.append(bar_end(s, j + 1) + th / 2)
+    return np.array(C), np.array(Hh), np.array(TH), np.array(EXT), np.array(XL)
 
 
 def knife(si, t):
@@ -165,7 +167,7 @@ def knife(si, t):
             pos = pos - s["th"] * ease(x)
         else:
             lift = high + 2.2 * ease((t - c["bottom"]) / 0.7)
-    th, bh, bl = 0.007, 0.34, 1.05
+    th, bh, bl = 0.007, 0.40, 0.80
     X = s["X"]
     lo = [X + pos - th / 2, lift, -bl / 2 + 0.14]; hi = [X + pos + th / 2, lift + bh, bl / 2 + 0.14]
     hlo = [X + pos - 0.016, lift + 0.08, -bl / 2 + 0.14 - 0.42]; hhi = [X + pos + 0.016, lift + 0.22, -bl / 2 + 0.14]

@@ -63,13 +63,99 @@ def ray_obox(ox, oy, oz, dx, dy, dz, c, h, ct, st):
 
 
 @njit(cache=True, fastmath=True)
+def ray_ocyl(ox, oy, oz, dx, dy, dz, c, h, ct, st):
+    """ray vs capped cylinder (axis = local x) rotated about z. part: 0 side, 1 cap-, 2 cap+"""
+    rx, ry, rz = ox - c[0], oy - c[1], oz - c[2]
+    lox = rx * ct + ry * st; loy = -rx * st + ry * ct; loz = rz
+    ldx = dx * ct + dy * st; ldy = -dx * st + dy * ct; ldz = dz
+    R = h[1]; hx = h[0]
+    best = -1.0; part = -1
+    a = ldy * ldy + ldz * ldz
+    if a > 1e-12:
+        b = 2 * (loy * ldy + loz * ldz); cc = loy * loy + loz * loz - R * R
+        disc = b * b - 4 * a * cc
+        if disc >= 0:
+            t1 = (-b - math.sqrt(disc)) / (2 * a)
+            if t1 > 1e-5 and abs(lox + t1 * ldx) <= hx:
+                best = t1; part = 0
+    if abs(ldx) > 1e-12:
+        for sg in (-1.0, 1.0):
+            tc = (sg * hx - lox) / ldx
+            if tc > 1e-5 and (best < 0 or tc < best):
+                yy = loy + tc * ldy; zz = loz + tc * ldz
+                if yy * yy + zz * zz <= R * R:
+                    best = tc; part = 1 if sg < 0 else 2
+    return best, part, 0.0, lox + best * ldx, loy + best * ldy, loz + best * ldz
+
+
+@njit(cache=True, fastmath=True)
+def mixc(a0, a1, a2, b0, b1, b2, t):
+    return a0 + (b0 - a0) * t, a1 + (b1 - a1) * t, a2 + (b2 - a2) * t
+
+
+@njit(cache=True, fastmath=True)
+def smoothstep(e0, e1, x):
+    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+@njit(cache=True, fastmath=True)
+def design_color(design, side, xl, ly, lz, R):
+    r = math.sqrt(ly * ly + lz * lz) / R
+    ph = math.atan2(lz, ly)
+    if design == 0:  # galaxy swirl
+        if side:
+            band = 0.5 + 0.5 * math.sin(ph * 2.0 + xl * 9.0)
+            c0, c1, c2 = mixc(0.30, 0.18, 0.55, 0.50, 0.30, 0.78, band)
+            if hashn(math.floor(ph * 60), math.floor(xl * 180), 3.0) > 0.985: c0, c1, c2 = 1.0, 1.0, 1.0
+            return c0, c1, c2
+        if r > 0.90: return 0.80, 0.70, 0.96
+        arm = math.sin(2 * ph - 8.5 * r + 5.0 * xl)
+        c0, c1, c2 = 0.30, 0.18, 0.58
+        c0, c1, c2 = mixc(c0, c1, c2, 0.98, 0.55, 0.85, smoothstep(0.35, 0.85, arm))
+        c0, c1, c2 = mixc(c0, c1, c2, 0.42, 0.60, 1.00, smoothstep(0.35, 0.85, -arm))
+        c0, c1, c2 = mixc(c0, c1, c2, 1.0, 0.95, 1.0, smoothstep(0.16, 0.0, r))
+        if hashn(math.floor(ly / 0.006), math.floor(lz / 0.006), math.floor(xl / 0.02)) > 0.975: c0, c1, c2 = 1.0, 1.0, 1.0
+        return c0, c1, c2
+    if design == 1:  # citrus
+        if side:
+            dimple = hashn(math.floor(ph * 90), math.floor(xl * 260), 7.0)
+            k = 0.9 + 0.1 * dimple
+            return 1.0 * k, 0.56 * k, 0.12 * k
+        if r > 0.93: return 1.0, 0.58, 0.14
+        if r > 0.85: return 1.0, 0.96, 0.82
+        if r < 0.07: return 1.0, 0.97, 0.88
+        seg = abs(math.sin(5.0 * ph))
+        line = smoothstep(0.075, 0.035, seg * r)
+        fib = 0.94 + 0.06 * math.sin(r * 90.0 + ph * 3.0) + 0.04 * (hashn(math.floor(r * 70), math.floor(ph * 40), 1.0) - 0.5)
+        c0, c1, c2 = 1.0 * fib, 0.70 * fib, 0.20 * fib
+        c0, c1, c2 = mixc(c0, c1, c2, 1.0, 0.96, 0.84, line)
+        return c0, c1, c2
+    # watermelon
+    if side:
+        stripe = math.sin(ph * 9.0 + 0.8 * math.sin(xl * 14.0))
+        k = smoothstep(0.1, 0.5, stripe)
+        return mixc(0.38, 0.70, 0.34, 0.12, 0.40, 0.16, k)
+    if r > 0.92: return 0.20, 0.52, 0.22
+    if r > 0.87: return 0.70, 0.90, 0.55
+    if r > 0.80: return 0.98, 0.97, 0.90
+    c0, c1, c2 = 1.0, 0.42, 0.48
+    c0, c1, c2 = mixc(c0, c1, c2, 0.98, 0.62, 0.62, smoothstep(0.55, 0.80, r))
+    # seeds on a ring
+    sa = (ph / (2 * math.pi) * 14.0) % 1.0
+    ds = ((sa - 0.5) * 2.0 * math.pi * 0.55 / 14.0 * 2.2) ** 2 + ((r - 0.55) / 0.055) ** 2 * 0.0025
+    if ds < 0.0016: c0, c1, c2 = 0.12, 0.08, 0.08
+    return c0, c1, c2
+
+
+@njit(cache=True, fastmath=True)
 def hashn(x, y, z):
     v = math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453
     return v - math.floor(v)
 
 
 @njit(cache=True, fastmath=True)
-def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, tile_start, tile_list, TS, ntx,
+def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, xlog, design, tile_start, tile_list, TS, ntx,
            bg, shadow, sh0x, sh0z, shres, Lk, Lf):
     H, W = img.shape[0], img.shape[1]
     nb = cen.shape[0]
@@ -85,7 +171,10 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
             best = 1e30; bi = -1; bax = 0; bsg = 0.0; lpx = 0.0; lpy = 0.0; lpz = 0.0
             for q in range(tile_start[tile], tile_start[tile + 1]):
                 i = tile_list[q]
-                tt, ax, sg, qx, qy, qz = ray_obox(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
+                if mat[i] == 4:
+                    tt, ax, sg, qx, qy, qz = ray_ocyl(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
+                else:
+                    tt, ax, sg, qx, qy, qz = ray_obox(ox, oy, oz, dx, dy, dz, cen[i], half[i], cth[i], sth[i])
                 if tt > 0 and tt < best:
                     best = tt; bi = i; bax = ax; bsg = sg; lpx = qx; lpy = qy; lpz = qz
             r = 0.0; g = 0.0; bl = 0.0
@@ -97,7 +186,58 @@ def kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, c
                 nn = [0.0, 0.0, 0.0]; nn[bax] = bsg
                 m = mat[bi]
                 vx, vy, vz = -dx, -dy, -dz
-                if m == 0:
+                if m == 4:
+                    R = hb[1]; hx = hb[0]
+                    if bax == 0:
+                        l0, l1, l2 = 0.0, lpy / R, lpz / R
+                        dcap_lo = lpx + hx; dcap_hi = hx - lpx
+                        wl = min(0.012 if ext[bi, 0] else 0.002, hx * 0.45)
+                        wh = min(0.012 if ext[bi, 1] else 0.002, hx * 0.45)
+                        if dcap_lo < wl: l0 -= 0.85 * (1 - dcap_lo / wl)
+                        if dcap_hi < wh: l0 += 0.85 * (1 - dcap_hi / wh)
+                        face_ext = True
+                    else:
+                        cs_ = -1.0 if bax == 1 else 1.0
+                        l0, l1, l2 = cs_, 0.0, 0.0
+                        rr_ = math.sqrt(lpy * lpy + lpz * lpz) + 1e-9
+                        ww = 0.012 if ext[bi, 0 if bax == 1 else 1] else 0.0022
+                        ww = min(ww, R * 0.3)
+                        dd = R - rr_
+                        if dd < ww:
+                            k_ = 0.85 * (1 - dd / ww)
+                            l1 += k_ * lpy / rr_; l2 += k_ * lpz / rr_
+                        face_ext = ext[bi, 0 if bax == 1 else 1]
+                    ln = math.sqrt(l0 * l0 + l1 * l1 + l2 * l2)
+                    l0 /= ln; l1 /= ln; l2 /= ln
+                    nx = l0 * ct - l1 * st; ny = l0 * st + l1 * ct; nz = l2
+                    ao = 1.0
+                    if ny < 0.9:
+                        ao *= 1 - 0.28 * math.exp(-p1 / 0.02)
+                    shd = 1.0
+                    for j in range(nb):
+                        if mat[j] != 1 and mat[j] != 2: continue
+                        ts, _, _, _, _, _ = ray_obox(p0 + nx * 1e-4, p1 + ny * 1e-4, p2 + nz * 1e-4, Lk[0], Lk[1], Lk[2], cen[j], half[j], cth[j], sth[j])
+                        if ts > 0: shd = 0.55
+                    c0, c1, c2 = design_color(design[bi], bax == 0, lpx + xlog[bi], lpy, lpz, R)
+                    ndl = nx * Lk[0] + ny * Lk[1] + nz * Lk[2]
+                    dif = max(0.0, (ndl + 0.25) / 1.25)
+                    fil = max(0.0, nx * Lf[0] + ny * Lf[1] + nz * Lf[2])
+                    amb = 0.44 + 0.14 * ny
+                    hx_, hy_, hz_ = Lk[0] + vx, Lk[1] + vy, Lk[2] + vz
+                    hn = math.sqrt(hx_ * hx_ + hy_ * hy_ + hz_ * hz_)
+                    ndh = max(0.0, (nx * hx_ + ny * hy_ + nz * hz_) / hn)
+                    ndv = max(0.0, nx * vx + ny * vy + nz * vz)
+                    if face_ext:
+                        spec = 0.32 * ndh ** 70 + 0.06 * (1 - ndv) ** 4
+                        tex = 1.0
+                    else:
+                        spec = 0.07 * ndh ** 14
+                        tex = 1.03 + 0.04 * (hashn(math.floor(lpx / 0.002), math.floor(lpy / 0.002), math.floor(lpz / 0.002)) - 0.5)
+                    lit = (amb + 0.70 * dif * shd + 0.18 * fil) * ao
+                    r = c0 * tex * lit + spec * shd + 0.08 * math.sqrt(c0) * (1 - ndv) ** 2
+                    g = c1 * tex * lit + spec * shd + 0.08 * math.sqrt(c1) * (1 - ndv) ** 2
+                    bl = c2 * tex * lit + spec * shd + 0.08 * math.sqrt(c2) * (1 - ndv) ** 2
+                elif m == 0:
                     face_ext = ext[bi, 2 * bax + (1 if bsg > 0 else 0)]
                     for ob in range(3):
                         if ob == bax: continue
@@ -235,16 +375,18 @@ def scene(t):
     segs = [si]
     if si > 0 and t < TL.SEGMENTS[si - 1]["exit"] + TL.TRANS:
         segs.append(si - 1)
-    CEN, HALF, THETA, MAT, EXT, COL = [], [], [], [], [], []
+    CEN, HALF, THETA, MAT, EXT, COL, XLG, DES = [], [], [], [], [], [], [], []
     for s in segs:
-        c, h, th, ext = TL.boxes(s, t)
+        c, h, th, ext, xl = TL.boxes(s, t)
         CEN.append(c); HALF.append(h); THETA.append(th); EXT.append(ext)
-        MAT.append(np.zeros(len(c), np.int64)); COL.append(np.tile(TL.SEGMENTS[s]["soap"], (len(c), 1)))
+        MAT.append(np.full(len(c), 4, np.int64)); COL.append(np.tile(TL.SEGMENTS[s]["soap"], (len(c), 1)))
+        XLG.append(xl); DES.append(np.full(len(c), TL.SEGMENTS[s]["design"], np.int64))
         k = TL.knife(s, t)
         if k is not None:
             lo, hi = k
             CEN.append((lo + hi) / 2); HALF.append((hi - lo) / 2); THETA.append(np.zeros(2))
             EXT.append(np.zeros((2, 6), bool)); MAT.append(np.array([1, 2])); COL.append(np.zeros((2, 3)))
+            XLG.append(np.zeros(2)); DES.append(np.zeros(2, np.int64))
     bg = np.array(TL.SEGMENTS[si]["bg"])
     if si > 0:
         a = TL.SEGMENTS[si - 1]["exit"]
@@ -252,10 +394,10 @@ def scene(t):
         bg = np.array(TL.SEGMENTS[si - 1]["bg"]) * (1 - x) + bg * x
     th = np.concatenate(THETA)
     return (np.concatenate(CEN), np.concatenate(HALF), th, np.concatenate(MAT), np.concatenate(EXT),
-            np.concatenate(COL).astype(np.float64), bg, si)
+            np.concatenate(COL).astype(np.float64), bg, si, np.concatenate(XLG), np.concatenate(DES))
 
 
-def shadow_map(cen, half, theta, x0):
+def shadow_map(cen, half, theta, x0, mat):
     nx = int((SHX1 - SHX0) / SHRES); nz = int((SHZ1 - SHZ0) / SHRES)
     cast = np.zeros((nz, nx), np.float32); cont = np.zeros((nz, nx), np.float32)
     sx, sz = -LKEY[0] / LKEY[1], -LKEY[2] / LKEY[1]
@@ -267,6 +409,11 @@ def shadow_map(cen, half, theta, x0):
         pz = (cs[:, 2] + sz * cs[:, 1] - SHZ0) / SHRES
         hull = cv2.convexHull(np.stack([px, pz], 1).astype(np.float32)).astype(np.int32)
         cv2.fillConvexPoly(cast, hull, 1.0)
+        if mat[i] == 4 and abs(math.cos(theta[i])) > 0.97:   # log lying on its side: thin contact line
+            x0p = (cen[i, 0] - half[i, 0] - x0 - SHX0) / SHRES; x1p = (cen[i, 0] + half[i, 0] - x0 - SHX0) / SHRES
+            z0p = (cen[i, 2] - 0.3 * half[i, 2] - SHZ0) / SHRES; z1p = (cen[i, 2] + 0.3 * half[i, 2] - SHZ0) / SHRES
+            cv2.rectangle(cont, (int(x0p), int(z0p)), (int(x1p), int(z1p)), 1.0, -1)
+            continue
         low = cs[cs[:, 1] < 0.012]
         if len(low) >= 2:
             qx = (cs[:, 0] - x0 - SHX0) / SHRES; qz = (cs[:, 2] - SHZ0) / SHRES
@@ -309,20 +456,20 @@ def text_overlay(img, t, si):
             f3 = ImageFont.truetype(FONT_B, int(58 * sc))
             msg = "10, 50 or 100 chops?"
             w3 = dl.textlength(msg, font=f3)
-            dl.text(((Wd - w3) / 2, 1540 * sc), msg, font=f3, fill=ink + (int(255 * a),))
+            dl.text(((Wd - w3) / 2, 360 * sc), msg, font=f3, fill=ink + (int(255 * a),))
             f4 = ImageFont.truetype(FONT_M, int(40 * sc))
             msg2 = "which was most satisfying?"
             w4 = dl.textlength(msg2, font=f4)
-            dl.text(((Wd - w4) / 2, 1620 * sc), msg2, font=f4, fill=ink + (int(210 * a),))
+            dl.text(((Wd - w4) / 2, 432 * sc), msg2, font=f4, fill=ink + (int(210 * a),))
             pil = Image.alpha_composite(pil.convert("RGBA"), layer).convert("RGB")
     return np.array(pil)
 
 
 def render(t, scale=1.0):
     W = int(W0 * scale) * SS; H = int(H0 * scale) * SS
-    f = 1650.0 * scale * SS; cx, cy = W / 2, H / 2
+    f = 1950.0 * scale * SS; cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
-    cen, half, theta, mat, ext, col, bg, si = scene(t)
+    cen, half, theta, mat, ext, col, bg, si, xlog, design = scene(t)
     cth = np.cos(theta); sth = np.sin(theta)
     sth[np.abs(theta) < 1e-12] = 0.0
     rects = np.zeros((len(cen), 4))
@@ -338,12 +485,12 @@ def render(t, scale=1.0):
     keep = (rects[:, 1] >= 0) & (rects[:, 0] <= W) & (rects[:, 3] >= 0) & (rects[:, 2] <= H)
     keep |= mat != 0
     x0 = TL.camera_target_x(t)
-    sh = shadow_map(cen, half, theta, x0)
-    cen, half, cth, sth, mat, ext, col, rects = cen[keep], half[keep], cth[keep], sth[keep], mat[keep], ext[keep], col[keep], rects[keep]
+    sh = shadow_map(cen, half, theta, x0, mat)
+    cen, half, cth, sth, mat, ext, col, rects, xlog, design = cen[keep], half[keep], cth[keep], sth[keep], mat[keep], ext[keep], col[keep], rects[keep], xlog[keep], design[keep]
     TS = 32
     start, lst, ntx = build_tiles(rects, H, W, TS)
     img = np.zeros((H, W, 3), np.float32)
-    kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, start, lst, TS, ntx,
+    kernel(img, pos, right, up, fwd, f, cx, cy, cen, half, cth, sth, mat, ext, col, xlog, design, start, lst, TS, ntx,
            bg, sh, x0 + SHX0, SHZ0, SHRES, LKEY, LFILL)
     img = cv2.resize(img, (W // SS, H // SS), interpolation=cv2.INTER_AREA)
     h2, w2 = img.shape[:2]
