@@ -230,3 +230,11 @@ if __name__ == "__main__":
     print("balls", N, "duration", round(DURATION, 2), "frames", NFRAMES)
     for c in CYCLES:
         print(f'{c["name"]:8s} t0={c["t0"]:.2f} Tmin={c["T"].min():.2f} period={c["period"]:.2f}')
+
+
+if PROFILE == "elise":
+    import elise as _el
+    heights = _el.heights
+    plate_offset = _el.plate_offset
+    DURATION = _el.DURATION
+    NFRAMES = _el.NFRAMES

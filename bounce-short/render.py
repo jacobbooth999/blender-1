@@ -39,6 +39,9 @@ def smooth_bump(t, a, b, c, d):
 def camera(t):
     ph = 2 * math.pi * t / C.DURATION
     fin = C.CYCLES[-1]["t0"]
+    if C.PROFILE == "elise":
+        import elise as EL
+        fin = EL.T_FINAL - 1.6
     push = smooth_bump(t, fin - 1.0, fin + 0.9, fin + 1.6, fin + 4.0)
     az = math.radians(14 * math.sin(ph))
     el = math.radians(31 + 3 * math.sin(2 * ph) + 3 * push)
@@ -81,7 +84,7 @@ def side_color(x, y, z, PR, ytop):
 
 
 @njit(cache=True, fastmath=True)
-def background(img, kind, gw, pos, right, up, fwd, f, cx, cy, PR, ytop, D, glow_r, glow_a, glow_col):
+def background(img, kind, gw, pos, right, up, fwd, f, cx, cy, PR, ytop, D, glow_r, glow_a, glow_s, glow_col):
     H, W = kind.shape
     ox, oy, oz = pos[0], pos[1], pos[2]
     for py in range(H):
@@ -115,9 +118,10 @@ def background(img, kind, gw, pos, right, up, fwd, f, cx, cy, PR, ytop, D, glow_
                         v += 0.12 * (1 - e) * (0.5 + 0.5 * max(0.0, -x / rr * 0.7 - z / rr * 0.3 + 0.3))
                     r = v; g = v; bl = v * 1.08
                     # launch glow wave travelling outward along the ridges
-                    if glow_a > 0:
-                        gg = glow_a * math.exp(-((rr - glow_r) ** 2) / (2 * 0.28 ** 2)) * (0.35 + 0.65 * ridge)
-                        r += gg * glow_col[0]; g += gg * glow_col[1]; bl += gg * glow_col[2]
+                    for gi in range(glow_r.shape[0]):
+                        if glow_a[gi] > 0:
+                            gg = glow_a[gi] * math.exp(-((rr - glow_r[gi]) ** 2) / (2 * glow_s[gi] ** 2)) * (0.35 + 0.65 * ridge)
+                            r += gg * glow_col[gi, 0]; g += gg * glow_col[gi, 1]; bl += gg * glow_col[gi, 2]
                 else:
                     ts = side_hit(ox, oy, oz, dx, dy, dz, PR, ytop)
                     if ts > 0:
@@ -197,7 +201,39 @@ def project(P, pos, right, up, fwd, f, cx, cy):
     return sx, sy, zc
 
 
+def frame_state_elise(t):
+    import elise as EL
+    hs, since = EL.ring_states(t)
+    h = np.array([hs[p] for p in EL.BALL_PITCH])
+    po = C.plate_offset(t)
+    y = C.REST_Y + h + np.where(h <= 0, po, 0.0)
+    col = palette((h / 3.2) ** 0.85)
+    fl_ring = np.array([math.exp(-since[p] / 0.16) for p in EL.RING_PITCH])
+    fl = fl_ring[C.RING]
+    col = col * (1 + 0.8 * fl[:, None]) + 0.45 * fl[:, None]
+    flash = 0.0
+    if t >= EL.T_FINAL:
+        flash = math.exp(-(t - EL.T_FINAL) * 3.0)
+        col = col * (1 + 0.6 * flash) + 0.3 * flash
+    gr, ga, gs, gc = [], [], [], []
+    for k in range(C.K):
+        if fl_ring[k] > 0.02:
+            gr.append(k * C.D); ga.append(0.9 * fl_ring[k]); gs.append(0.07)
+            gc.append(palette(np.array([0.35 + 0.6 * k / C.K]))[0])
+    if t >= EL.T_FINAL:
+        tl = t - EL.T_FINAL
+        gr.append(tl * 5.0); ga.append(1.2 * math.exp(-tl * 1.5)); gs.append(0.28); gc.append([1.0, 0.25, 0.85])
+    if t >= EL.LAUNCH:
+        tl = t - EL.LAUNCH
+        gr.append(tl * 7.0); ga.append(0.55 * math.exp(-tl * 2.2)); gs.append(0.28); gc.append([1.0, 0.25, 0.85])
+    if not gr:
+        gr, ga, gs, gc = [0.0], [0.0], [0.1], [[0, 0, 0]]
+    return y, col, po, (np.array(gr), np.array(ga), np.array(gs), np.array(gc, float)), flash
+
+
 def frame_state(t):
+    if C.PROFILE == "elise":
+        return frame_state_elise(t)
     h, ci = C.heights(t)
     po = C.plate_offset(t)
     on = h <= 0
@@ -217,7 +253,8 @@ def frame_state(t):
         glow_a = 0.55 * math.exp(-tau * 2.2) * (1.8 if C.CYCLES[ci]["name"] == "finale" else 1.0)
     if tl >= 0:
         glow_r = tl * 5.0; glow_a = max(glow_a, 1.2 * math.exp(-tl * 1.5))
-    return y, col, po, glow_r, glow_a, flash
+    glows = (np.array([glow_r]), np.array([glow_a]), np.array([0.28]), np.array([[1.0, 0.25, 0.85]]))
+    return y, col, po, glows, flash
 
 
 def render(t, scale=1.0):
@@ -225,12 +262,12 @@ def render(t, scale=1.0):
     f = 1820.0 * scale * SS
     cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
-    y, col, po, glow_r, glow_a, flash = frame_state(t)
+    y, col, po, glows, flash = frame_state(t)
     ytop = C.PLATE_TOP + po
     img = np.zeros((H, W, 3), np.float32)
     kind = np.zeros((H, W), np.uint8); gw = np.zeros((H, W), np.float32)
     background(img, kind, gw, pos, right, up, fwd, f, cx, cy, C.PLATE_R, ytop, C.D,
-               glow_r, glow_a, np.array([1.0, 0.25, 0.85]))
+               *glows)
     L = np.array([-0.45, 0.62, 0.64]); L /= np.linalg.norm(L)
 
     def pts(yy):
