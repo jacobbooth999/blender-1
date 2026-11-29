@@ -37,15 +37,15 @@ SCHEDULE = [
     ("funnel",  0.44, P),
     ("dome",    0.56, P),
     ("funnel",  0.66, P),
-    ("spiral",  0.72, P),
-    ("spiral2", 0.72, P),
     ("ripple",  0.70, P),
-    ("petal",   0.78, P),
+    ("donut",   0.75, P),
+    ("alt",     0.60, P),
+    ("ripple2", 0.75, P),
+    ("volcano", 0.80, P),
     ("dome",    0.84, P),
     ("funnel",  0.86, P),
-    ("twist",   0.80, P),
-    ("saddle",  0.82, P),
-    ("spiral",  0.88, P),
+    ("alt2",    0.72, P),
+    ("donut",   0.85, P),
     ("ripple",  0.86, P),
     ("finale",  0.00, 2.05),  # big launch, then natural decaying bounces
 ]
@@ -69,26 +69,27 @@ N = len(X)
 
 
 def pattern(name):
-    u, th = U, TH
-    t = th / (2 * np.pi)
+    """Every pattern depends only on distance from the centre, so shapes stay perfectly
+    round/symmetric at all times (including the rebound hops, which use the same f)."""
+    u = U
     if name in ("sync", "finale"):
         return np.zeros(N)
     if name == "dome":
         return u
     if name == "funnel":
         return 1 - u
-    if name == "spiral":
-        return (t + 0.8 * u) % 1.0
-    if name == "spiral2":
-        return (2 * (1 - t) - 0.8 * u) % 1.0
     if name == "ripple":
         return 0.5 - 0.5 * np.cos(3 * np.pi * u)
-    if name == "petal":
-        return 1 - u * (0.5 + 0.5 * np.cos(5 * th))
-    if name == "twist":
-        return 0.5 + 0.5 * np.sin(4 * th + 7 * u)
-    if name == "saddle":
-        return 0.5 + 0.5 * u ** 1.3 * np.cos(2 * th)
+    if name == "ripple2":
+        return 0.5 - 0.5 * np.cos(5 * np.pi * u)
+    if name == "donut":       # one ring-shaped wave crest at mid radius
+        return 1 - np.exp(-((u - 0.55) ** 2) / (2 * 0.17 ** 2))
+    if name == "volcano":     # dome with a crater in the middle
+        return np.abs(u - 0.3) / 0.7
+    if name == "alt":         # every other ring high / low
+        return (RING % 2).astype(float)
+    if name == "alt2":        # pairs of rings high / low
+        return ((RING // 2) % 2).astype(float)
     raise ValueError(name)
 
 
@@ -100,6 +101,8 @@ def build():
         T = tmax * (1 - s * f)
         span = f.max() - f.min()
         q = (f - f.min()) / span if span > 1e-6 else U.copy()
+        if span > 1e-6 and len(np.unique(np.round(f, 4))) < 6:
+            q = 0.7 * q + 0.3 * (1 - U)   # few landing groups: spread each group into a chord
         # earliest lander (highest f) -> lowest note; for sync: by radius
         note = np.round((1 - q) * (Q - 1)).astype(int) if span > 1e-6 else np.round(q * (Q - 1)).astype(int)
         if name == "finale":

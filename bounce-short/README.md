@@ -1,6 +1,6 @@
 # Resonance Plate — satisfying bouncing-balls short
 
-A speaker plate launches about 2,000 balls. Each launch, the balls stay up for slightly different times (`T = Tmax·(1 − s·f)`), so they draw a shape in the air: dome, funnel, spiral, ripple, petal, twist, saddle. The landings fan out into a ticking arpeggio that builds up to one big synced hit. The last frame is the same as the first, so the video loops cleanly.
+A speaker plate launches about 2,000 balls. Each launch, the balls stay up for slightly different times (`T = Tmax·(1 − s·f)`), so they draw a shape in the air: dome, funnel, ripples, donut wave, volcano, alternating rings — all perfectly round. The landings fan out into a ticking arpeggio that builds up to one big synced hit. The last frame is the same as the first, so the video loops cleanly.
 
 What it borrows from the viral format: one hypnotic object on black, color that follows height (violet → pink → orange → yellow),
 a reflective floor, every landing you see is a sound you hear, and it builds steadily to a finale.
