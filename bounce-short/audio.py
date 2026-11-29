@@ -3,7 +3,11 @@ marimba/glass tick whose pitch comes from its landing order (chord tones), panne
 its x position; the plate launch is a kick; a soft pad follows the chord progression."""
 import numpy as np, wave
 from scipy.signal import fftconvolve, butter, sosfilt
+import os
 import choreo as C
+import sounds
+SOUND = os.environ.get('SOUND', 'marimba')
+OUT = os.environ.get('OUT', 'out/audio.wav')
 
 SR = 44100
 LEN = int(C.DURATION * SR)
@@ -48,9 +52,10 @@ for m in np.unique(nts):
     a = amp[sel]; p = PW[sel]
     np.add.at(imp[0], pos, a * np.sqrt((1 - p) / 2))
     np.add.at(imp[1], pos, a * np.sqrt((1 + p) / 2))
-    s = marimba(m) * (1.0 if m < 84 else 0.75)
+    s = (sounds.VOICES[SOUND](m) * (1.0 if m < 84 else 0.75)).astype(np.float32)
     L += fftconvolve(imp[0], s)[:len(L)]; Rr += fftconvolve(imp[1], s)[:len(L)]
-    L += 0.5 * fftconvolve(imp[0], click)[:len(L)]; Rr += 0.5 * fftconvolve(imp[1], click)[:len(L)]
+    ck = sounds.CLICK[SOUND]
+    L += ck * fftconvolve(imp[0], click)[:len(L)]; Rr += ck * fftconvolve(imp[1], click)[:len(L)]
 ticks = np.stack([L, Rr])[:, :LEN]
 ticks /= np.abs(ticks).max()
 
@@ -110,6 +115,6 @@ wet = np.stack([fftconvolve(mix[ch], ir[ch])[:LEN] for ch in range(2)])
 out = mix + 0.35 * wet
 out = np.tanh(out / np.abs(out).max() * 1.4) / np.tanh(1.4) * 0.9
 pcm = (out.T * 32767).astype(np.int16)
-with wave.open("out/audio.wav", "wb") as f:
+with wave.open(OUT, "wb") as f:
     f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(pcm.tobytes())
-print("wrote out/audio.wav", LEN / SR)
+print("wrote", OUT, LEN / SR)
