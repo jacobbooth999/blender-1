@@ -16,35 +16,38 @@ R = (K - 1) * D
 PLATE_R = R + 0.30
 PLATE_TOP = 0.30
 REST_Y = PLATE_TOP + BR
-G = 11.5               # gravity (tuned for look, not realism)
-E = 0.22               # bounce restitution
-GAP = 0.16             # rest time on plate before next launch
+G = 9.4                # gravity (tuned for look, not realism)
+E = 0.45               # restitution for the finale's dying bounces
+P = 1.6                # beat: every ball is back on the plate exactly every P seconds
 PRE = 0.55             # rest at the start (loop seam)
-TAIL = 1.45            # rest at the end (loop seam)
+TAIL = 0.6            # rest at the end (loop seam)
 Q = 15                 # notes per arpeggio
 
 # Chord pitch classes (C major, dreamy 9th chords): Cmaj9, Am9, Fmaj9, G6/9
 CHORDS = [[0, 4, 7, 11, 2], [9, 0, 4, 7, 11], [5, 9, 0, 4, 7], [7, 11, 2, 4, 9]]
 CHORD_ROOT = [36, 33, 41, 43]
 
-# (pattern, spread, Tmax)
+# (pattern, spread, period). Ball flight = period*(1 - spread*f); it then rebounds straight
+# back up with a hop that fills the rest of the period, so nothing ever sits still.
 SCHEDULE = [
-    ("sync",    0.00, 1.10),
-    ("dome",    0.10, 1.44),
-    ("funnel",  0.20, 1.44),
-    ("dome",    0.32, 1.44),
-    ("funnel",  0.44, 1.44),
-    ("dome",    0.56, 1.44),
-    ("funnel",  0.66, 1.44),
-    ("spiral",  0.72, 1.44),
-    ("spiral2", 0.72, 1.44),
-    ("ripple",  0.70, 1.44),
-    ("petal",   0.78, 1.44),
-    ("dome",    0.84, 1.44),
-    ("funnel",  0.86, 1.44),
-    ("twist",   0.80, 1.44),
-    ("saddle",  0.82, 1.44),
-    ("finale",  0.00, 2.05),
+    ("sync",    0.00, 1.20),
+    ("dome",    0.10, P),
+    ("funnel",  0.20, P),
+    ("dome",    0.32, P),
+    ("funnel",  0.44, P),
+    ("dome",    0.56, P),
+    ("funnel",  0.66, P),
+    ("spiral",  0.72, P),
+    ("spiral2", 0.72, P),
+    ("ripple",  0.70, P),
+    ("petal",   0.78, P),
+    ("dome",    0.84, P),
+    ("funnel",  0.86, P),
+    ("twist",   0.80, P),
+    ("saddle",  0.82, P),
+    ("spiral",  0.88, P),
+    ("ripple",  0.86, P),
+    ("finale",  0.00, 2.05),  # big launch, then natural decaying bounces
 ]
 
 
@@ -99,9 +102,15 @@ def build():
         q = (f - f.min()) / span if span > 1e-6 else U.copy()
         # earliest lander (highest f) -> lowest note; for sync: by radius
         note = np.round((1 - q) * (Q - 1)).astype(int) if span > 1e-6 else np.round(q * (Q - 1)).astype(int)
-        cyc.append(dict(name=name, t0=t, T=T, tmax=tmax, note=note, chord=i % 4))
-        t += tmax * (1 + E) + GAP + (0.25 if name == "finale" else 0)
-    end = cyc[-1]["t0"] + cyc[-1]["tmax"] * (1 + E) + TAIL
+        if name == "finale":
+            hops = [tmax * E ** k for k in range(1, 7)]
+            period = tmax + sum(hops)
+        else:
+            hops = None
+            period = tmax
+        cyc.append(dict(name=name, t0=t, T=T, tmax=tmax, period=period, hops=hops, note=note, chord=i % 4))
+        t += period
+    end = cyc[-1]["t0"] + cyc[-1]["period"] + TAIL
     return cyc, end
 
 
@@ -128,9 +137,19 @@ def heights(t):
     h = np.zeros(N)
     a = tau < T
     h[a] = v[a] * tau - 0.5 * G * tau ** 2
-    b = (~a) & (tau < T * (1 + E))
-    t2 = tau - T[b]
-    h[b] = E * v[b] * t2 - 0.5 * G * t2 ** 2
+    if c["hops"] is None:
+        # rebound hop filling the rest of the period: lands exactly on the next launch
+        b = (~a) & (tau < c["period"])
+        th = c["period"] - T[b]
+        t2 = tau - T[b]
+        h[b] = 0.5 * G * t2 * (th - t2)
+    else:
+        start = c["tmax"]
+        for d in c["hops"]:
+            if start <= tau < start + d:
+                t2 = tau - start
+                h[:] = 0.5 * G * t2 * (d - t2)
+            start += d
     return np.maximum(h, 0), ci
 
 
@@ -155,7 +174,14 @@ def landing_events():
         notes = np.array(chord_notes(c["chord"]))[c["note"]]
         t_land = c["t0"] + c["T"]
         out.append((t_land, np.arange(N), notes, np.ones(N)))
-        out.append((t_land + c["T"] * E, np.arange(N), notes, np.full(N, 0.22)))
+        if c["hops"] is None:
+            sel = (c["tmax"] - c["T"]) > 0.02  # rebounders land again on the beat
+            out.append((np.full(sel.sum(), c["t0"] + c["tmax"]), np.where(sel)[0], notes[sel], np.full(sel.sum(), 0.45)))
+        else:
+            start = c["t0"] + c["tmax"]
+            for k, d in enumerate(c["hops"]):
+                start += d
+                out.append((np.full(N, start), np.arange(N), notes, np.full(N, 0.6 * E ** (k + 1))))
     t = np.concatenate([o[0] for o in out]); idx = np.concatenate([o[1] for o in out])
     nt = np.concatenate([o[2] for o in out]); w = np.concatenate([o[3] for o in out])
     return t, idx, nt, w
@@ -164,4 +190,4 @@ def landing_events():
 if __name__ == "__main__":
     print("balls", N, "duration", round(DURATION, 2), "frames", NFRAMES)
     for c in CYCLES:
-        print(f'{c["name"]:8s} t0={c["t0"]:.2f} Tmin={c["T"].min():.2f} Tmax={c["T"].max():.2f}')
+        print(f'{c["name"]:8s} t0={c["t0"]:.2f} Tmin={c["T"].min():.2f} period={c["period"]:.2f}')
