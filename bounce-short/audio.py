@@ -66,6 +66,7 @@ for c in C.CYCLES:
     if c["name"] == "drop":
         continue
     big = c["name"] == "finale"
+    if "t0" not in c: continue
     f = 42 + 70 * np.exp(-kt / 0.035)
     ph = 2 * np.pi * np.cumsum(f) / SR
     k = np.sin(ph) * np.exp(-kt / (0.45 if big else 0.22))

@@ -7,11 +7,21 @@ import square as SQ
 from render import draw_balls, palette, smooth_bump
 
 W0, H0, SS = 1080, 1920, 2
-FRAMES, IT, II, IV, IK = SQ.load()
+import os
+SQG = None
+if os.environ.get("PROFILE") == "sqgrid":
+    import sqgrid as SQG
+    FRAMES = None
+    NFRAMES = SQG.NFRAMES
+    DUR = SQG.DURATION
+else:
+    FRAMES, IT, II, IV, IK = SQ.load()
+    NFRAMES = SQ.NFRAMES
+    DUR = SQ.DURATION
 
 
 def camera(t):
-    ph = 2 * math.pi * t / SQ.DURATION
+    ph = 2 * math.pi * t / DUR
     az = math.radians(35 + 10 * math.sin(ph))
     el = math.radians(40 + 2 * math.sin(2 * ph))
     dist = 7.4
@@ -136,11 +146,21 @@ def render(fr, scale=1.0):
     W = int(W0 * scale) * SS; H = int(H0 * scale) * SS
     f = 1950.0 * scale * SS; cx, cy = W / 2, H / 2
     pos, right, up, fwd = camera(t)
-    b, a1, a2 = SQ.plate_state(t)
-    ybase = SQ.Y0 + b
-    P = FRAMES[min(fr, len(FRAMES) - 1)].copy()
+    if SQG is not None:
+        b, a1, a2 = SQG.plate_offset(t), 0.0, 0.0
+        ybase = SQ.Y0 + b
+        h, _ = SQG.heights(t)
+        P = np.stack([SQG.X, ybase + SQ.BR + h, SQG.Z], 1)
+    else:
+        b, a1, a2 = SQ.plate_state(t)
+        ybase = SQ.Y0 + b
+        P = FRAMES[min(fr, len(FRAMES) - 1)].copy()
     hrel = P[:, 1] - (ybase + SQ.BR)
     col = palette(np.clip(hrel / 1.6, 0, 1) ** 0.85).astype(np.float64)
+    if SQG is not None:
+        fin = SQG.CYCLES[-1]; tl = t - (fin["t0"] + fin["tmax"])
+        if tl >= 0:
+            fl = math.exp(-tl * 3.2); col = col * (1 + 0.7 * fl) + 0.3 * fl
     img = np.zeros((H, W, 3), np.float32)
     kind = np.zeros((H, W), np.uint8); gw = np.zeros((H, W), np.float32)
     glow = 0.35 * (abs(a1) / 0.16 + abs(a2) / 0.17)
@@ -185,9 +205,10 @@ def render(fr, scale=1.0):
     pil = Image.fromarray(out); d = ImageDraw.Draw(pil)
     sc = w2 / 1080
     fnt = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", int(38 * sc))
-    msg = "REAL PHYSICS SIMULATION"
-    tw = d.textlength(msg, font=fnt)
-    d.text(((w2 - tw) / 2, 150 * sc), msg, font=fnt, fill=(235, 235, 245))
+    if SQG is None:
+        msg = "REAL PHYSICS SIMULATION"
+        tw = d.textlength(msg, font=fnt)
+        d.text(((w2 - tw) / 2, 150 * sc), msg, font=fnt, fill=(235, 235, 245))
     return np.array(pil)[..., ::-1].copy()
 
 

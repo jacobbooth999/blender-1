@@ -315,3 +315,13 @@ if PROFILE == "snake":
     heights = _sn.heights
     plate_offset = _sn.plate_offset
     landing_events = _sn.landing_events
+
+
+if PROFILE == "sqgrid":
+    import sqgrid as _sg
+    X, Z, RING, N, R = _sg.X, _sg.Z, _sg.RING, _sg.N, _sg.R
+    K = _sg.K_END
+    CYCLES, DURATION, NFRAMES, T0S = _sg.CYCLES, _sg.DURATION, _sg.NFRAMES, _sg.T0S
+    heights = _sg.heights
+    plate_offset = _sg.plate_offset
+    landing_events = _sg.landing_events
