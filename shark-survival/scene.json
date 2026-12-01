@@ -1,0 +1,72 @@
+{
+  "preset": "ink", "width": 1920, "height": 1080, "fps": 30, "grain": 0.05,
+  "shots": [
+    { "start": 0, "end": 2.5, "bg": { "depth": 0.15, "surface": true }, "camera": { "zoomFrom": 1, "zoomTo": 1.1 }, "fadeIn": 0.4,
+      "elements": [
+        { "type": "creature", "kind": "diver", "x": 700, "y": 230, "scale": 1.1, "swim": { "vx": 30 } },
+        { "type": "creature", "kind": "shark", "mode": "silhouette", "x": 1400, "y": 820, "scale": 0.7, "swim": { "vx": -25 }, "flip": true, "opacity": 0.8 },
+        { "type": "tag", "text": "How to survive a shark attack", "t0": 0.2 },
+        { "type": "caption", "text": "your odds are *tiny*", "t0": 1.2 } ] },
+
+    { "start": 2.5, "end": 6.0, "bg": { "depth": 0.45 },
+      "elements": [
+        { "type": "school", "kind": "fish", "x": 1450, "y": 760, "w": 600, "h": 160, "count": 14, "scale": 0.22, "swim": { "vx": 25 }, "seed": 3 },
+        { "type": "bignumber", "from": 0, "to": 100, "prefix": "< ", "y": 470, "size": 200, "t0": 0.2, "dur": 1.2 },
+        { "type": "caption", "text": "unprovoked bites a year, *worldwide*", "t0": 1.0, "pos": "center", "y": 640 } ] },
+
+    { "start": 6.0, "end": 8.0, "bg": { "depth": 0.85 },
+      "elements": [
+        { "type": "creature", "kind": "sharkFront", "x": 960, "y": 560, "approach": { "from": 0.2, "to": 1.7, "dur": 2 }, "threat": true, "bob": 2 },
+        { "type": "caption", "text": "but if one comes *close*...", "pos": "top", "t0": 0.2 } ] },
+
+    { "start": 8.0, "end": 12.0, "bg": { "depth": 0.4 }, "camera": { "zoomFrom": 1, "zoomTo": 1.15 },
+      "elements": [
+        { "type": "creature", "kind": "diver", "x": 520, "y": 520, "scale": 1.0, "bob": 3 },
+        { "type": "creature", "kind": "shark", "x": 1450, "y": 600, "scale": 1.1, "flip": true, "swim": { "vx": -18 } },
+        { "type": "stamp", "text": "Rule 1", "color": "#3ecf6a", "x": 1520, "y": 220, "rotate": -6, "t0": 0.1 },
+        { "type": "redx", "x": 480, "y": 400, "size": 60, "t0": 0.6 },
+        { "type": "caption", "text": "*don't* splash", "t0": 0.4 },
+        { "type": "factstack", "x": 90, "y": 760, "w": 420, "size": 30, "gap": 84, "items": [
+          { "text": "Stay calm", "check": true, "t0": 1.7 }, { "text": "Eyes on it", "check": true, "t0": 2.8 } ] },
+        { "type": "circle", "x": 1272, "y": 600, "rx": 54, "ry": 46, "t0": 3.0 } ] },
+
+    { "start": 12.0, "end": 15.0, "bg": { "depth": 0.45, "sun": { "x": 900, "y": 300, "r": 420 } },
+      "elements": [
+        { "type": "creature", "kind": "diver", "x": 900, "y": 560, "rotate": -90, "approach": { "from": 0.9, "to": 1.4, "dur": 1.6, "t0": 1.2 }, "bob": 3 },
+        { "type": "creature", "kind": "shark", "mode": "silhouette", "x": 1550, "y": 820, "scale": 0.6, "flip": true, "swim": { "vx": -15 }, "opacity": 0.7 },
+        { "type": "stamp", "text": "Rule 2", "color": "#3ecf6a", "x": 1520, "y": 220, "rotate": -6, "t0": 0.1 },
+        { "type": "caption", "text": "get *vertical*", "t0": 0.6, "t1": 1.5 },
+        { "type": "caption", "text": "make yourself *big*", "t0": 1.6 } ] },
+
+    { "start": 15.0, "end": 19.2, "bg": { "depth": 0.3, "seabed": "sand", "seabedY": 930 }, "camera": { "zoomFrom": 1.05, "zoomTo": 1.05, "panX": 120 },
+      "elements": [
+        { "type": "creature", "kind": "diver", "x": 900, "y": 560, "rotate": -80, "moveTo": { "x": 520, "y": 540, "dur": 4 }, "bob": 3 },
+        { "type": "creature", "kind": "shark", "x": 1600, "y": 640, "scale": 1.0, "flip": true, "moveTo": { "x": 1400, "y": 620, "dur": 4 } },
+        { "type": "pill", "text": "← Shore or boat", "x": 90, "y": 820, "t0": 0.9 },
+        { "type": "caption", "text": "back away *slowly*", "pos": "top", "t0": 0.3 },
+        { "type": "stamp", "text": "Never turn your back", "x": 1180, "y": 300, "rotate": -5, "size": 42, "t0": 2.7 } ] },
+
+    { "start": 19.2, "end": 23.8, "bg": { "depth": 0.6, "rays": false },
+      "elements": [
+        { "type": "creature", "kind": "shark", "x": 860, "y": 560, "scale": 2.4, "bob": 0 },
+        { "type": "svg", "markup": "<g fill='none' stroke='#14171a' stroke-width='5' stroke-linecap='round'><path d='M1060,508 Q1050,536 1060,566'/><path d='M1085,506 Q1075,536 1085,568'/><path d='M1110,506 Q1100,536 1110,568'/></g>" },
+        { "type": "stamp", "text": "Rule 3", "color": "#e5383b", "x": 1520, "y": 220, "rotate": -6, "t0": 0.1 },
+        { "type": "caption", "text": "if it comes for you... *fight back*", "t0": 1.2 },
+        { "type": "circle", "x": 1220, "y": 541, "rx": 52, "ry": 44, "t0": 2.5, "color": "#e5383b" },
+        { "type": "pill", "text": "Eyes", "x": 1180, "y": 640, "t0": 2.5, "tone": "red" },
+        { "type": "circle", "x": 1085, "y": 537, "rx": 70, "ry": 60, "t0": 3.4, "seed": 9 },
+        { "type": "pill", "text": "Gills", "x": 960, "y": 400, "t0": 3.4 } ] },
+
+    { "start": 23.8, "end": 27.3, "bg": { "depth": 0.1, "surface": true }, "camera": { "zoomFrom": 1, "zoomTo": 1.1 },
+      "elements": [
+        { "type": "creature", "kind": "diver", "x": 1100, "y": 560, "rotate": -40, "moveTo": { "x": 800, "y": 190, "dur": 2.4 } },
+        { "type": "creature", "kind": "shark", "mode": "silhouette", "x": 1500, "y": 860, "scale": 0.6, "swim": { "vx": 60 }, "opacity": 0.6 },
+        { "type": "factstack", "x": 1120, "y": 500, "w": 700, "size": 32, "gap": 90, "items": [
+          { "text": "Get out of the water", "t0": 0.2 }, { "text": "Press hard on the wound", "t0": 1.3 }, { "text": "Get help, fast", "t0": 2.4, "tone": "red" } ] } ] },
+
+    { "start": 27.3, "end": 30.0, "bg": { "depth": 0.7, "rays": false }, "fadeOut": 0.6,
+      "elements": [
+        { "type": "checklist", "title": "Remember", "x": 680, "y": 380, "w": 600, "items": [
+          { "text": "Don't splash, watch it", "check": 0.3 }, { "text": "Get big, back away", "check": 0.8 }, { "text": "Fight: eyes and gills", "check": 1.3 } ] } ] }
+  ]
+}

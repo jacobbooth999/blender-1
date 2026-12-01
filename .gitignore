@@ -5,3 +5,7 @@
 # THE HITMAN: generated renders and audio mix
 hitman/out/
 hitman/audio/mix.wav
+
+# Shark survival short: generated renders and audio mix
+shark-survival/out/
+shark-survival/audio/mix.wav
