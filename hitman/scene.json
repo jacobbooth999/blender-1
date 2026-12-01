@@ -1,0 +1,269 @@
+{
+  "preset": "ink", "width": 1920, "height": 1080, "fps": 30, "grain": 0.05,
+  "shots": [
+    { "start": 0, "end": 3.4, "fadeIn": 0.4, "cam": { "x": [[0, 640], [3.4, 1360, "lin"]], "y": 560, "zoom": 1.06 },
+      "elements": [
+        { "type": "corridor", "signs": [{ "x": 1500, "text": "WAY OUT" }] },
+        { "type": "crowd", "seed": 4, "n": 10, "x0": -200, "x1": 2500, "vx": 55, "leftShare": 0.6 },
+        { "type": "figure", "outfit": "runner", "pose": "run", "face": "scared", "x": [[0, 260], [3.4, 1700, "lin"]], "y": 880,
+          "look": [[0, 0], [0.9, 1, "step"], [1.5, 0, "step"], [2.3, 1, "step"], [2.8, 0, "step"]] },
+        { "type": "crowd", "seed": 11, "n": 5, "x0": -100, "x1": 2600, "y": 960, "smin": 1.12, "smax": 1.2, "vx": 50, "colors": ["#16303b", "#1b3945"] },
+        { "type": "tag", "text": "Underground · 18:42", "t0": 0.3 },
+        { "type": "caption", "text": "running for his life for *10 minutes*", "t0": 1.4 } ] },
+
+    { "start": 3.4, "end": 5.2, "cam": { "x": 1080, "y": 600, "zoom": 1.18 }, "shake": [[0, 0], [0.55, 0], [0.6, 16], [1.1, 0]],
+      "elements": [
+        { "type": "corridor", "signs": [{ "x": 1500, "text": "WAY OUT" }] },
+        { "type": "crowd", "seed": 8, "n": 6, "x0": 200, "x1": 2000, "vx": 40 },
+        { "type": "figure", "outfit": "#3c6a7c", "pose": "walk", "flip": 1, "x": [[0, 1300], [0.6, 1150, "lin"], [0.9, 1190], [1.8, 1100]], "rot": [[0.55, 0], [0.7, 10], [1.1, 0]] },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "run"], [0.6, "sit", "step"]], "face": "scared",
+          "x": [[0, 700], [0.6, 1040, "lin"], [0.85, 960, "out"]], "y": [[0.6, 880], [0.75, 900], [0.85, 880]], "rot": [[0.58, 0], [0.68, -30], [0.95, 0]] },
+        { "type": "stamp", "text": "THUD", "x": 1200, "y": 300, "color": "#f2e35b", "rotate": -6, "size": 60, "t0": 0.6, "t1": 1.4 } ] },
+
+    { "start": 5.2, "end": 7.0, "cam": { "x": 960, "y": 520, "zoom": [[0, 1], [1.8, 1.14]] },
+      "elements": [
+        { "type": "corridorPersp", "backSign": "PLATFORMS" },
+        { "type": "flatFront", "people": [
+          { "x": [[0, 760], [1.8, 700, "lin"]], "y": 640, "s": 0.42, "c": "#1f3d4b" }, { "x": [[0, 1210], [1.8, 1260, "lin"]], "y": 680, "s": 0.5, "c": "#24495a" },
+          { "x": [[0, 1500], [1.8, 1580, "lin"]], "y": 800, "s": 0.75, "c": "#1b3945" } ] },
+        { "type": "hitFront", "x": 960, "y": [[0, 600], [1.0, 600], [1.8, 630, "lin"]], "scale": [[0, 0.5], [1.0, 0.5], [1.8, 0.54, "lin"]], "eyesUp": [[0, 0], [0.5, 0], [0.9, 1]], "walk": [[0, 0], [1.0, 0], [1.2, 1]] },
+        { "type": "figure", "outfit": "runner", "pose": "sit", "face": "scared", "x": 430, "y": 1010, "scale": 1.35 },
+        { "type": "caption", "text": "and he hasn't even *broken a sweat*", "t0": 0.15 } ] },
+
+    { "start": 7.0, "end": 9.8, "cam": { "x": [[0, 560], [2.8, 1300]], "y": [[0, 430], [2.8, 690]], "zoom": 1.05 },
+      "elements": [
+        { "type": "stairs", "x0": 300, "y0": 560, "x1": 1700, "y1": 980, "signs": [{ "x": -100, "y": 60, "text": "TO PLATFORMS" }] },
+        { "type": "figure", "outfit": "runner", "pose": "run", "face": "scared", "x": [[0, 120], [0.4, 300, "lin"], [2.8, 1560, "lin"]], "along": { "x0": 300, "y0": 560, "x1": 1700, "y1": 980 }, "scale": 0.95 },
+        { "type": "caption", "text": "*down* to the platforms", "t0": 0.6 } ] },
+
+    { "start": 9.8, "end": 13.2, "cam": { "x": 820, "y": 560, "zoom": [[0, 1.0], [3.4, 1.12]] },
+      "elements": [
+        { "type": "corridor", "seed": 5, "signs": [{ "x": 1300, "text": "PLATFORMS" }] },
+        { "type": "crowd", "seed": 21, "n": 12, "x0": -300, "x1": 2200, "vx": 70, "leftShare": 0.5 },
+        { "type": "figure", "outfit": "hitman", "pose": "walk", "speed": 4.6, "x": [[0, 300], [3.4, 760, "lin"]], "y": 880 },
+        { "type": "track", "x": [[0, 320], [3.4, 782, "lin"]], "y": 520, "r": 90, "t0": 1.0, "color": "#e5383b" },
+        { "type": "crowd", "seed": 33, "n": 6, "x0": -300, "x1": 2300, "y": 965, "smin": 1.15, "smax": 1.22, "vx": 80, "colors": ["#16303b", "#1b3945"] },
+        { "type": "caption", "text": "calm. *never* losing sight of him", "t0": 1.2 } ] },
+
+    { "start": 13.2, "end": 16.6, "cam": { "x": 900, "y": 560, "zoom": 1.02 },
+      "elements": [
+        { "type": "platform", "part": "back", "name": "HALLOW ST" },
+        { "type": "train", "x": [[0, 2100], [2.0, 252, "out"]], "dir": -1, "cars": 3, "doors": [[2.1, 0], [2.4, 1], [2.95, 1], [3.25, 0]], "blur": [[0, 1], [1.6, 0]] },
+        { "type": "platform", "part": "front" },
+        { "type": "crowd", "seed": 6, "n": 4, "x0": 1200, "x1": 2100, "y": 1010, "pose": "stand", "smin": 1.05, "smax": 1.12, "vx": 0.01 },
+        { "type": "figure", "outfit": "runner", "pose": "run", "face": "scared", "x": [[0, -120], [2.3, 760, "lin"], [2.75, 880], [3.1, 900]], "y": [[2.75, 1010], [3.1, 790]], "scale": [[2.75, 1.0], [3.1, 0.74]], "opacity": [[3.05, 1], [3.15, 0]] },
+        { "type": "tag", "text": "Platform 2", "t0": 0.2 },
+        { "type": "caption", "text": "the *last* second", "t0": 2.8 } ] },
+
+    { "start": 16.6, "end": 18.6, "cam": { "x": [[0, 1180], [2.0, 1100]], "y": 560, "zoom": [[0, 1.05], [2.0, 1.12]] },
+      "elements": [
+        { "type": "trainInterior", "outside": "platform", "name": "HALLOW ST",
+          "crowd": { "seed": 3, "n": 6, "x0": 300, "x1": 1700, "vx": 90, "smin": 0.8, "smax": 0.9 }, "hitman": { "x": 1100, "scale": 0.8, "eyesUp": 1 } },
+        { "type": "figure", "outfit": "runner", "pose": "lean", "face": "relief", "x": 1560, "y": 1010, "scale": 1.3, "flip": [[0, 0], [1.3, 1, "step"]] },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "caption", "text": "for a moment... *safe*", "t0": 0.3 } ] },
+
+    { "start": 18.6, "end": 20.0, "cam": { "x": 1000, "y": 470, "zoom": [[0, 1.45], [1.4, 1.75]] },
+      "elements": [
+        { "type": "trainInterior", "outside": "platform", "name": "HALLOW ST", "hitman": { "x": 1000, "scale": 0.8, "eyesUp": 1, "threat": [[0, 0], [0.6, 1, "step"]] } },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "caption", "text": "staring *directly* at him", "t0": 0.4 } ] },
+
+    { "start": 20.0, "end": 22.2, "cam": { "x": 960, "y": 560, "zoom": 1.0 },
+      "elements": [
+        { "type": "tunnel", "speed": 2600 },
+        { "type": "train", "x": -600, "dir": -1, "cars": 3, "blur": 1, "seed": 4 },
+        { "type": "speed", "y0": 420, "y1": 760, "n": 14, "op": 0.18 },
+        { "type": "tag", "text": "Line 2 → Meridian", "t0": 0.3 },
+        { "type": "caption", "text": "the train starts *moving*", "t0": 0.5 } ] },
+
+    { "start": 22.2, "end": 24.2, "cam": { "x": 1250, "y": 600, "zoom": 1.15 },
+      "elements": [
+        { "type": "trainInterior", "outside": "tunnel" },
+        { "type": "figure", "outfit": "runner", "pose": "lean", "face": "relief", "x": 1480, "y": 1010, "scale": 1.3, "flip": 1 },
+        { "type": "breath", "x": 1400, "y": 610, "t": 0.6 },
+        { "type": "breath", "x": 1400, "y": 610, "t": 1.4 },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "caption", "text": "breathe...", "t0": 0.4 } ] },
+
+    { "start": 24.2, "end": 29.2, "fadeIn": 0.25, "cam": { "x": 960, "y": 540, "zoom": [[0, 1], [5, 1.06]] },
+      "elements": [
+        { "type": "metroMap", "from": "HALLOW ST", "to": "MERIDIAN", "trainK": [[0.4, 0], [4.8, 1, "lin"]], "hitK": [[0.4, 0], [3.4, 1, "lin"]], "arriveT": 3.4 },
+        { "type": "tag", "text": "How?", "t0": 0.2 },
+        { "type": "caption", "text": "he took *another route*", "t0": 1.0 },
+        { "type": "stamp", "text": "ARRIVED FIRST", "x": 1180, "y": 200, "rotate": -6, "size": 44, "t0": 3.5 } ] },
+
+    { "start": 29.2, "end": 32.2, "cam": { "x": [[0, 1150], [3, 1080]], "y": 520, "zoom": [[0, 1.05], [3, 1.22]] },
+      "elements": [
+        { "type": "trainInterior", "outside": "platform", "name": "MERIDIAN", "scroll": [[0, -2200], [1.6, 0, "out"]],
+          "hitman": { "x": 1080, "scale": 0.82, "eyesUp": 1, "threat": [[0, 0], [1.9, 1, "step"]] } },
+        { "type": "figure", "outfit": "runner", "pose": "stand", "face": "scared", "x": 1650, "y": 1010, "scale": 1.3, "flip": 1 },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "stamp", "text": "ALREADY THERE", "x": 980, "y": 860, "rotate": -5, "size": 50, "t0": 1.9 } ] },
+
+    { "start": 32.2, "end": 35.0, "cam": { "x": [[0, 900], [2.8, 1350]], "y": 600, "zoom": 1.05 },
+      "elements": [
+        { "type": "platform", "part": "back", "name": "MERIDIAN" },
+        { "type": "train", "x": 252, "dir": -1, "cars": 3, "doors": [[0.1, 0], [0.45, 1]], "inside": true },
+        { "type": "platform", "part": "front" },
+        { "type": "crowd", "seed": 17, "n": 7, "x0": 500, "x1": 1500, "y": 1000, "vx": 60, "smin": 1.0, "smax": 1.08 },
+        { "type": "figure", "outfit": "runner", "pose": "sprint", "face": "scared", "x": [[0.4, 900], [0.8, 940], [2.8, 1900, "lin"]], "y": [[0.4, 790], [0.8, 1010]], "scale": [[0.4, 0.74], [0.8, 1.02]], "opacity": [[0.35, 0], [0.45, 1]] },
+        { "type": "caption", "text": "doors open. *run.*", "t0": 0.7 } ] },
+
+    { "start": 35.0, "end": 39.0, "cam": { "x": [[0, 640], [4, 1260]], "y": [[0, 680], [4, 420]], "zoom": 1.08 },
+      "elements": [
+        { "type": "escalator", "x0": 0, "y0": 1080, "x1": 1900, "y1": 240, "speed": 70 },
+        { "type": "crowd", "seed": 2, "n": 0 },
+        { "type": "figure", "outfit": "#24495a", "pose": "stand", "x": 1250, "y": 418, "scale": 0.95 },
+        { "type": "figure", "outfit": "#2c5568", "pose": "stand", "x": 1600, "y": 263, "scale": 0.95 },
+        { "type": "figure", "outfit": "runner", "pose": "run", "speed": 12, "face": "scared", "x": [[0, 240], [4, 1500, "lin"]], "along": { "x0": 0, "y0": 1080, "x1": 1900, "y1": 240 }, "scale": 0.95, "rot": -8 },
+        { "type": "escRail", "x0": 0, "y0": 1080, "x1": 1900, "y1": 240 },
+        { "type": "caption", "text": "two steps at a *time*", "t0": 0.9 } ] },
+
+    { "start": 39.0, "end": 42.5, "cam": { "x": 960, "y": 540, "zoom": 1 },
+      "elements": [
+        { "type": "corridor", "seed": 9, "signs": [{ "x": 1400, "text": "WAY OUT" }] },
+        { "type": "escalator", "x0": -900, "y0": 1700, "x1": 420, "y1": 880, "wall": false },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "run"], [0.9, "brace", "step"]], "face": "scared", "x": [[0, 200], [0.9, 640, "out"]], "y": [[0, 1000], [0.5, 880]] },
+        { "type": "escRail", "x0": -900, "y0": 1700, "x1": 420, "y1": 880 },
+        { "type": "figure", "outfit": "hitman", "pose": "stand", "flip": 1, "x": 1240, "y": 880, "threat": [[0, 0], [1.4, 1, "step"]] },
+        { "type": "bracket", "x1": 700, "y1": 430, "x2": 1180, "y2": 430, "label": "4 m", "t0": 1.6 },
+        { "type": "caption", "text": "only a few *metres* away", "t0": 1.2 } ] },
+
+    { "start": 42.5, "end": 46.0, "cam": { "x": 1150, "y": 600, "zoom": 1.15 },
+      "elements": [
+        { "type": "corridor", "seed": 9, "signs": [{ "x": 1400, "text": "WAY OUT" }] },
+        { "type": "figure", "outfit": "runner", "pose": "stand", "face": "scared", "x": 1000, "y": 880, "flip": [[0, 0], [0.4, 1, "step"], [1.4, 0, "step"]] },
+        { "type": "figure", "outfit": "hitman", "pose": "walk", "speed": 4.6, "flip": 1, "x": [[0, 1600], [3.5, 1380, "lin"]], "y": 880, "threat": 1 },
+        { "type": "checklist", "title": "Your options", "x": 120, "y": 340, "w": 600, "items": [{ "text": "Back down the escalator" }, { "text": "Talk his way out" }, { "text": "Emergency exit", "check": 2.2 }] },
+        { "type": "redx", "x": 360, "y": 370, "size": 34, "t0": 1.0 },
+        { "type": "redx", "x": 300, "y": 440, "size": 34, "t0": 1.6 } ] },
+
+    { "start": 46.0, "end": 50.0, "fadeOut": 0.45, "cam": { "x": [[0, 700], [1.4, 1000], [4, 1050]], "y": 560, "zoom": 1.05 }, "shake": [[1.1, 0], [1.2, 10], [1.6, 0]],
+      "elements": [
+        { "type": "corridor", "seed": 12, "noPosters": [1] },
+        { "type": "door", "x": 1060, "floor": 880, "label": "EMERGENCY EXIT", "open": [[1.15, 0], [1.35, 1, "out"], [3.4, 1], [3.7, 0.5]] },
+        { "type": "figure", "outfit": "runner", "pose": "sprint", "face": "scared", "x": [[0, 200], [1.3, 1120, "lin"], [1.6, 1180]], "scale": [[1.2, 1], [1.6, 0.9]], "opacity": [[1.45, 1], [1.6, 0]] },
+        { "type": "figure", "outfit": "hitman", "pose": [[0, "walk"], [2.6, "run", "step"]], "x": [[1.8, -200], [2.6, 360, "lin"], [3.6, 1140, "lin"]], "opacity": [[3.5, 1], [3.65, 0]] },
+        { "type": "caption", "text": "*emergency* exit", "t0": 1.2 } ] },
+
+    { "start": 50.0, "end": 54.0, "fadeIn": 0.35, "cam": { "x": [[0, 600], [4, 2300, "lin"]], "y": 560, "zoom": 1 },
+      "elements": [
+        { "type": "street", "seed": 21 },
+        { "type": "crowd", "seed": 41, "n": 16, "x0": -200, "x1": 3400, "y": 880, "vx": 55, "colors": ["#2d3e46", "#3a4950", "#26353c", "#45535a"] },
+        { "type": "figure", "outfit": "runner", "pose": "sprint", "face": "scared", "x": [[0, 160], [4, 2650, "lin"]], "y": 905 },
+        { "type": "crowd", "seed": 57, "n": 7, "x0": -200, "x1": 3400, "y": 935, "smin": 1.08, "smax": 1.14, "vx": 50, "colors": ["#1d2a30", "#24323a"] },
+        { "type": "tag", "text": "Street level · 18:51", "t0": 0.4 },
+        { "type": "caption", "text": "weaving through the *crowd*", "t0": 1.0 } ] },
+
+    { "start": 54.0, "end": 57.0, "cam": { "x": [[0, 900], [3, 1150]], "y": 600, "zoom": 1.05 }, "shake": [[0.9, 0], [1.0, 9], [1.4, 0]],
+      "elements": [
+        { "type": "street", "seed": 22, "sunX": 1500 },
+        { "type": "crowd", "seed": 5, "n": 6, "x0": 0, "x1": 2400, "y": 880, "vx": 50, "colors": ["#2d3e46", "#3a4950", "#26353c"] },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "run"], [0.95, "brace", "step"], [2.0, "run", "step"]], "face": "scared", "x": [[0, 640], [0.95, 980, "lin"], [2.0, 960], [3, 1500, "lin"]], "y": [[0, 900], [0.95, 935], [2.0, 935], [2.5, 905]] },
+        { "type": "cyclist", "x": [[0.3, 2700], [1.55, -500, "lin"]], "y": 1015, "scale": 1.15 },
+        { "type": "speed", "x": 0, "y0": 760, "y1": 1000, "n": 6, "op": [[0.6, 0], [0.9, 0.3], [1.6, 0]] },
+        { "type": "caption", "text": "*nearly* hit", "t0": 1.05 } ] },
+
+    { "start": 57.0, "end": 60.0, "cam": { "x": [[0, 700], [3, 900]], "y": 560, "zoom": 1.05 },
+      "elements": [
+        { "type": "alley", "mouth": 280, "bins": [1500], "puddles": [700, 1500, 2200] },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "run"], [1.3, "bend", "step"], [1.9, "stand", "step"]], "face": "scared",
+          "x": [[0, 60], [1.3, 900, "out"]], "rot": [[0.45, 0], [0.6, 14], [0.85, 0]], "look": [[1.9, 0], [2.0, 1, "step"]] },
+        { "type": "caption", "text": "...*footsteps*", "t0": 1.8 } ] },
+
+    { "start": 60.0, "end": 63.5, "cam": { "x": [[0, 600], [3.5, 900]], "y": 560, "zoom": 1.1 },
+      "elements": [
+        { "type": "alley", "mouth": 280, "bins": [1500], "puddles": [700, 1500, 2200] },
+        { "type": "figure", "outfit": "hitman", "pose": [[0, "walk"], [1.3, "sprint", "step"]], "x": [[0, 60], [1.3, 380, "lin"], [3.5, 1250, "lin"]], "threat": 1 },
+        { "type": "caption", "text": "this time...", "t0": 0.3, "t1": 1.3 },
+        { "type": "stamp", "text": "HE'S RUNNING", "x": 1250, "y": 260, "rotate": -6, "size": 56, "t0": 1.35 } ] },
+
+    { "start": 63.5, "end": 66.0, "cam": { "x": [[0, 1100], [2.5, 1500]], "y": 600, "zoom": 0.85 },
+      "elements": [
+        { "type": "alley", "bins": [2300], "puddles": [900, 1700, 2600] },
+        { "type": "figure", "outfit": "runner", "pose": "sprint", "face": "scared", "x": [[0, 1500], [2.5, 2050, "lin"]], "look": [[0.8, 0], [0.9, 1, "step"], [1.3, 0, "step"]] },
+        { "type": "figure", "outfit": "hitman", "pose": "sprint", "speed": 14, "x": [[0, 500], [2.5, 1600, "lin"]], "threat": 1 },
+        { "type": "bignumber", "from": 30, "to": 4, "suffix": " m", "y": 250, "size": 120, "color": "#e5383b", "t0": 0.1, "dur": 2.2 },
+        { "type": "caption", "text": "the distance is *disappearing*", "t0": 0.5 } ] },
+
+    { "start": 66.0, "end": 68.2, "cam": { "x": [[0, 760], [2.2, 960]], "y": 560, "zoom": 1.05 },
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4 },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "sprint"], [0.95, "dive", "step"]], "face": "scared", "x": [[0, 60], [0.95, 600, "lin"], [1.35, 930]], "y": [[0.95, 880], [1.15, 800], [1.35, 880]], "rot": [[0.95, 0], [1.35, 20]] },
+        { "type": "van", "x": 960, "dir": 1 },
+        { "type": "figure", "outfit": "hitman", "pose": "run", "x": [[1.5, -300], [2.2, 60, "lin"]] },
+        { "type": "caption", "text": "*hide.*", "t0": 1.2 } ] },
+
+    { "start": 68.2, "end": 71.2, "cam": { "x": 640, "y": 600, "zoom": [[0, 1.12], [3, 1.22]] },
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4 },
+        { "type": "van", "x": 960, "dir": 1 },
+        { "type": "figure", "outfit": "hitman", "pose": [[0, "run"], [0.5, "stand", "step"]], "x": [[0, 150], [0.5, 360, "out"]], "look": [[0, 0], [1.0, 1, "step"], [1.8, 0, "step"], [2.5, 1, "step"]] },
+        { "type": "caption", "text": "he *stops*.", "t0": 0.4 },
+        { "type": "tag", "text": "Where did he go?", "t0": 1.2 } ] },
+
+    { "start": 71.2, "end": 74.2, "cam": { "x": 960, "y": 560, "zoom": [[0, 1.0], [3, 1.12]] },
+      "elements": [
+        { "type": "vanClose" },
+        { "type": "figure", "outfit": "runner", "pose": "crouch", "face": "scared", "x": 1000, "y": 1010, "scale": 2.1, "flip": 1 },
+        { "type": "shoes", "x": [[1.4, 2500], [3.0, 1950, "lin"]], "step": [[1.4, 0], [3.0, 2, "lin"]], "y": 990, "scale": 0.85 },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "caption", "text": "*don't* make a sound", "t0": 0.5 } ] },
+
+    { "start": 74.2, "end": 77.2, "cam": { "x": 1100, "y": 600, "zoom": [[0, 1.12], [3, 1.25]] },
+      "elements": [
+        { "type": "vanClose" },
+        { "type": "figure", "outfit": "runner", "pose": "crouch", "face": "scared", "x": 1000, "y": 1010, "scale": 2.1, "flip": 1 },
+        { "type": "shoes", "x": [[0, 1950], [1.2, 1500, "out"]], "step": [[0, 2], [1.2, 3, "out"]], "y": 990, "scale": 0.85 },
+        { "type": "scrim", "layer": "overlay" },
+        { "type": "caption", "text": "*silence.*", "t0": 1.9 } ] },
+
+    { "start": 77.2, "end": 78.6, "cam": { "x": 900, "y": 600, "zoom": 1.1 }, "shake": [[0.15, 0], [0.2, 12], [0.7, 0]],
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4 },
+        { "type": "van", "x": 960, "dir": 1, "driver": true, "exhaust": 0.5 },
+        { "type": "figure", "outfit": "hitman", "pose": "stand", "x": 300, "look": [[0, 0], [0.3, 1, "step"]] },
+        { "type": "stamp", "text": "HOOONK!", "x": 1250, "y": 260, "color": "#f2e35b", "rotate": 6, "size": 64, "t0": 0.15 } ] },
+
+    { "start": 78.6, "end": 80.6, "cam": { "x": [[0, 900], [2, 1150]], "y": 600, "zoom": 1.05 },
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4 },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "crouch"], [0.55, "run", "step"]], "face": "scared", "x": [[0, 1080], [0.55, 1080], [1.4, 1560, "lin"]], "opacity": [[1.3, 1], [1.5, 0]] },
+        { "type": "van", "x": [[0, 960], [2, 2900, "lin"]], "dir": 1, "driver": true, "exhaust": 0 },
+        { "type": "figure", "outfit": "hitman", "pose": "stand", "x": 300, "look": 1 },
+        { "type": "caption", "text": "*now.*", "t0": 0.5 } ] },
+
+    { "start": 80.6, "end": 82.8, "fadeIn": 0.2, "cam": { "x": 1200, "y": 600, "zoom": [[0, 1.1], [2.2, 1.25]] },
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4, "light": false },
+        { "type": "figure", "outfit": "hitman", "pose": [[0, "walk"], [1.1, "stand", "step"]], "speed": 5, "x": [[0, 760], [1.1, 1210, "lin"]] },
+        { "type": "caption", "text": "*nothing.*", "t0": 1.3 } ] },
+
+    { "start": 82.8, "end": 85.6, "cam": { "x": 1000, "y": 640, "zoom": [[0, 1.4], [2.8, 1.55]] },
+      "elements": [
+        { "type": "alley", "bins": [], "lamps": [700, 1900], "puddles": [400, 1800] },
+        { "type": "loading", "x": 1360, "shutter": 0.4, "light": false },
+        { "type": "figure", "outfit": "hitman", "pose": [[0, "stand"], [0.4, "phone", "step"]], "x": 1000, "flip": 1, "threat": 1 },
+        { "type": "caption", "text": "“The target *got away*.”", "t0": 0.8 },
+        { "type": "stamp", "text": "TARGET LOST", "x": 1400, "y": 230, "rotate": -6, "size": 46, "t0": 2.0 } ] },
+
+    { "start": 85.6, "end": 89.8, "fadeOut": 0.8, "cam": { "x": [[0, 1000], [4.2, 1060]], "y": 580, "zoom": [[0, 1.1], [4.2, 1.18]] },
+      "elements": [
+        { "type": "street", "seed": 31, "skyTop": "#2a5a70", "skyBot": "#f0a868", "sunX": 1500, "shops": ["HOTEL", "BAKERY", "BOOKS", "CAFE"] },
+        { "type": "door", "x": 840, "floor": 880, "w": 200, "h": 400, "label": "EXIT", "inside": "#0a0f12", "color": "#3e4f56", "open": [[0.2, 0], [0.5, 1, "out"], [2.2, 1], [2.6, 0]] },
+        { "type": "figure", "outfit": "runner", "pose": [[0, "walk"], [1.2, "stand", "step"], [2.3, "bend", "step"]], "face": [[0, "scared"], [2.2, "relief", "step"]], "x": [[0.3, 930], [1.2, 1180, "lin"]], "y": [[0.3, 870], [0.7, 905]], "look": [[1.2, 0], [1.3, 1, "step"], [2.1, 0, "step"]], "opacity": [[0.3, 0], [0.45, 1]] },
+        { "type": "breath", "x": 1250, "y": 640, "t": 2.5 },
+        { "type": "tag", "text": "Several streets away", "t0": 0.3 },
+        { "type": "caption", "text": "for now... he's *safe*.", "t0": 2.5 } ] },
+
+    { "start": 89.8, "end": 93.5, "bg": { "mode": "black", "rays": false, "particles": false }, "fadeOut": 0.6,
+      "elements": [
+        { "type": "title", "text": "THE HITMAN", "t0": 0.3, "layer": "overlay" } ] }
+  ]
+}

@@ -1,3 +1,7 @@
 
 # Proprietary third-party skill: keep out of this public repo
 .claude/skills/kazchart-skill/
+
+# THE HITMAN: generated renders and audio mix
+hitman/out/
+hitman/audio/mix.wav
