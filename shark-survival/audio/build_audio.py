@@ -31,13 +31,13 @@ def fade(n, a, r):
 
 def read_wav(path):
     tmp = path + '.44k.wav'
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'highpass=f=70,acompressor=threshold=-18dB:ratio=3,volume=1.6', '-ar', str(SR), '-ac', '1', tmp], check=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'highpass=f=60,acompressor=threshold=-18dB:ratio=2.5,volume=1.4', '-ar', str(SR), '-ac', '1', tmp], check=True)
     with wave.open(tmp) as w: x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768
     os.remove(tmp); return x
 
 
 # narration: line file -> start time (matches scene.json shots)
-for i, t in enumerate([0.4, 2.5, 6.0, 8.0, 12.0, 15.0, 19.2, 23.8], 1):
+for i, t in enumerate([0.25, 2.75, 6.4, 8.1, 12.1, 15.15, 19.3, 23.6], 1):
     put(vox, t, read_wav(os.path.join(HERE, f'l{i}.wav')))
 
 # underwater bed: filtered noise + low drone
@@ -80,16 +80,16 @@ def whoosh(t, d=.4, g=.18):
 
 
 beat = 60 / 96
-pulse(2.5, 6.0, beat * 2, g=.25)
-pulse(6.0, 8.0, beat / 2, g=.35); stinger(6.0, .35)
-pulse(8.0, 19.2, beat, g=.3)
-for i, t in enumerate(np.arange(8.0, 19.2, beat)): pluck(t, [220, 261.6, 196, 220][i % 4], .07)
-pulse(19.2, 23.8, beat / 2, g=.38); stinger(19.2, .3)
-for t, f in ((23.8, 220), (25.0, 261.6), (26.2, 329.6), (27.3, 220), (27.9, 329.6), (28.5, 440)): pluck(t, f, .1)
-for t in (0.2, 3.5, 9.0, 13.0, 16.5, 24.2, 25.4): bubbles(t)
-for t in (2.5, 6.0, 8.0, 12.0, 15.0, 19.2, 23.8, 27.3): whoosh(t - .2)
-for t in (8.1, 12.1, 17.7, 19.3): thud(t)
-for t in (27.6, 28.1, 28.6): thud(t, .25)
+pulse(2.75, 6.4, beat * 2, g=.25)
+pulse(6.4, 8.1, beat / 2, g=.35); stinger(6.4, .35)
+pulse(8.1, 19.3, beat, g=.3)
+for i, t in enumerate(np.arange(8.1, 19.3, beat)): pluck(t, [220, 261.6, 196, 220][i % 4], .07)
+pulse(19.3, 23.6, beat / 2, g=.38); stinger(19.3, .3)
+for t, f in ((23.6, 220), (24.8, 261.6), (26.0, 329.6), (27.1, 220), (27.7, 329.6), (28.3, 440)): pluck(t, f, .1)
+for t in (0.2, 3.7, 9.1, 13.1, 16.6, 24.0, 25.2): bubbles(t)
+for t in (2.75, 6.4, 8.1, 12.1, 15.15, 19.3, 23.6, 27.1): whoosh(t - .2)
+for t in (8.2, 12.2, 18.0, 19.4): thud(t)
+for t in (27.4, 27.9, 28.4): thud(t, .25)
 
 env = np.convolve(np.abs(vox), np.ones(4000) / 4000, 'same')
 duck = 1 - .5 * np.clip(env / env.max() * 4, 0, 1)
