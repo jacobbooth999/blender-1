@@ -156,6 +156,14 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}nav .links{margin-left:0}.marquee{box-shadow:0 0 0 6px #2a0a10,0 0 0 8px #c99a5b}}
 
 /* arcade restyle */
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:-14px 0 16px;padding:10px 14px;background:#000;box-shadow:inset 0 0 0 3px #3b2a7a;font-family:'Press Start 2P',monospace;font-size:13px;color:var(--soft);line-height:1.4}
+.hud b{font-weight:400;color:var(--bulb);font-size:18px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud small{font-size:13px;margin-left:6px;color:#7c70b0}
+.hud span{white-space:nowrap}
+.hud .up b{color:var(--teal);text-shadow:0 0 8px var(--teal)}
+.tk{width:184px;margin-left:-92px}
+.tk .body b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:15px;line-height:1.3;opacity:1}
+.tk .body span{font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis}
 .depthbox{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
 .depthbox b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:20px;color:var(--teal);text-shadow:2px 2px 0 var(--mag);white-space:nowrap}
 .depthbox span{color:var(--bulb);font-size:17px}
@@ -319,6 +327,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
   <div class="wrap stage">
     <div>
       <div class="marquee">
+        <div class="hud"><span>Score <b id="hudtot">000</b><small>/ 700</small></span><span>Depth <b id="huddep">0 ft</b></span></div>
         <div class="mtop"><span>Prompt <b id="pnum">1</b> of <span id="pof">7</span> · <span class="cat" id="pcat">Movies</span></span><span id="pmode">Daily dive</span></div>
         <div class="clock" id="clock" hidden role="timer" aria-label="Time left"><span class="secs" id="secs">25<small>s</small></span><div class="track"><i id="fuse"></i></div></div>
         <h1 id="prompt">Name a Pixar feature film</h1>
@@ -340,10 +349,6 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
             <div><div class="tierlbl" id="tier"></div><div class="big" id="odds">1 in 43</div></div>
             <div class="vtext" id="vtext"></div>
             <div class="pts" id="pts"></div>
-          </div>
-          <div class="tally">
-            <h2 id="thead">What everyone said</h2>
-            <div id="rows"></div>
           </div>
           <div class="actions" id="acts"></div>
         </div>
@@ -478,7 +483,7 @@ const dayKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const dateStr=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
 let S={mode:"daily",order:DAILY.slice(),i:0,picks:[],phase:"play",deadline:0};
 const cur=()=>P[S.order[S.i]];
-const lbl=()=>(S.mode==="daily"?"Daily":"Practice")+" · "+(S.i+1)+"/"+N;
+const lbl=()=>"Round "+(S.i+1);
 let clockT=0,runId=0,fresh=false,preT=[],sumT=0,nextT=0;
 
 function loadStats(){
@@ -514,7 +519,7 @@ function render(){
   const h=$("hint");h.className="hint";
   h.textContent=ph==="play"?"25 seconds, one answer. Find one that's correct but that almost nobody else gave."
     :ph==="reveal"?(pick.out?"Time's up.":pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick.left!=null?" with "+pick.left+"s to spare":"")+". Checking…")
-    :pick.out?"Out of time. That prompt scores 0.":pick.bad?"No match. That prompt scores 0.":"Here's how your answer compares with everyone who has played so far.";
+    :pick.out?"Out of time. That prompt scores 0.":pick.bad?"No match. That prompt scores 0.":"Round complete. Your points have been added to your score.";
   if(ph==="play")startClock();else stopClock();
   $("res").classList.toggle("on",ph==="done");
   if(ph==="done")renderResult(p,tot,pick);
@@ -532,9 +537,6 @@ function countUp(n){
 
 function renderResult(p,tot,pick){
   const t=tierFor(p,pick);
-  const sorted=p.a.map((x,k)=>({n:x[0],c:x[1],k})).sort((a,b)=>b.c-a.c);
-  const max=sorted[0].c;
-  const mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
   if(pick.out){
     $("odds").textContent="Time's up";
     $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>0 points, no tickets.</b>";
@@ -544,27 +546,17 @@ function renderResult(p,tot,pick){
   }else{
     const c=p.a[pick.idx][1];
     countUp(Math.round(tot/c));
-    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far. It ranks "+(mine+1)+" of "+sorted.length+" answers."+(pick.fixed?" <span class=\"note\">Spelling fixed from “"+esc(pick.v)+"”.</span>":"");
+    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far."+(pick.fixed?" <span class=\"note\">Spelling fixed from “"+esc(pick.v)+"”.</span>":"");
   }
   $("pts").innerHTML="+"+t.pts+"<small>points · "+fmt(t.pts*10)+" ft</small>";
   $("tier").textContent=t.name;
-  let n=0;
-  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i data-w="'+Math.max(1.5,x.c/max*100).toFixed(1)+'" style="transition-delay:'+(n++*90)+'ms"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+pc(x.c,tot)+'</span></div>';
-  let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
-  if(mine>=6)h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true);
-  const rarest=sorted[sorted.length-1];
-  if(mine!==sorted.length-1)h+='<div class="gap">Rarest valid answer so far: '+esc(rarest.n)+' ('+pc(rarest.c,tot)+')</div>';
-  $("rows").innerHTML=h;
-  const bars=[...$("rows").querySelectorAll(".bar i")];
-  if(fresh&&!RM.matches)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>{b.style.width=b.dataset.w+"%"})));
-  else bars.forEach(b=>{b.style.transition="none";b.style.width=b.dataset.w+"%"});
   $("acts").innerHTML=S.i===N-1?'<button class="btn" id="seesum" type="button">See my dive</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
 }
 
-function ticketEl(name,label,t){
+function ticketEl(name,label,t,pts){
   const d=document.createElement("div");
   d.className="tk"+(t.k==="gold"?" gold":t.k==="holo"?" holo":"");
-  d.innerHTML='<span class="side">Admit 1</span><span class="body"><b>'+esc(name)+'</b><span>'+esc(label)+'</span></span>';
+  d.innerHTML='<span class="side">'+esc(label)+'</span><span class="body"><b>+'+pts+' pts</b><span>'+esc(name)+'</span></span>';
   return d;
 }
 function printTickets(name,c,tot,o={}){
@@ -574,7 +566,7 @@ function printTickets(name,c,tot,o={}){
   const W=tray.clientWidth,span=Math.max(0,W/2-100),els=[],still=o.instant||RM.matches;
   let seed=(name.length*7919+c)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   const place=i=>{
-    const lv=TIERS[STEP[i+1]],el=ticketEl(name,label,lv);tray.appendChild(el);els.push(el);
+    const lv=TIERS[STEP[i+1]],el=ticketEl(name,label,lv,t.pts);tray.appendChild(el);els.push(el);
     if(lv.k==="gold"||lv.k==="holo")els.forEach(e=>{if(!e.classList.contains(lv.k)){e.classList.remove("gold","holo");e.classList.add(lv.k);if(!still)e.animate([{filter:"brightness(1.9)"},{filter:"none"}],{duration:600})}});
     const dx=(rnd()*2-1)*span*(t.n>1?1:0),py=130-i*4,r=(rnd()*2-1)*(t.n>1?14:4);
     const end='translate('+dx.toFixed(0)+'px,'+py+'px) rotate('+r.toFixed(1)+'deg)';
@@ -600,7 +592,7 @@ function burst(name,label,t){
   const m=$("mach").getBoundingClientRect(),x0=m.left+m.width/2-84,y0=m.bottom-40,VW=innerWidth,VH=innerHeight;
   let longest=0;
   for(let i=0;i<40;i++){
-    const el=ticketEl(name,label,t);sky.appendChild(el);
+    const el=ticketEl(name,label,t,t.pts);sky.appendChild(el);
     const a=-Math.PI/2+(Math.random()*2-1)*1.25,v=0.45+Math.random()*0.55;
     const px=x0+Math.cos(a)*VW*0.7*v,py=y0+Math.sin(a)*VH*0.85*v;
     const fx=px+(Math.random()*2-1)*160,spin=(Math.random()<.5?-1:1)*(360+Math.random()*900);
@@ -682,6 +674,7 @@ function renderSide(){
     const sub=tt?tt.name:pk?"Checking…":p.q.replace(/^Name an? /,"");
     return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(sub)+'</span><span class="s">'+(shown?tt.pts:pk?"?":"–")+'</span></div>'}).join("");
   $("tot").textContent=sum+" / "+MAX;
+  hudTo(sum);
   $("depth").textContent=fmt(ft)+" ft";
   $("land").textContent=landAt(ft);
   $("fill").style.height=pct;$("diver").style.top=pct;
@@ -689,6 +682,16 @@ function renderSide(){
   $("stats").innerHTML='<div><b>'+ST.streak+'</b>Day streak</div><div><b>'+ST.played+'</b>Dives</div><div><b>'+ST.best+'</b>Best streak</div><div><b>'+ST.bestScore+'</b>Best score</div>';
 }
 
+let hudV=0,hudRaf=0;
+function hudTo(v){
+  const show=x=>{$("hudtot").textContent=String(x).padStart(3,"0");$("huddep").textContent=fmt(x*10)+" ft"};
+  cancelAnimationFrame(hudRaf);
+  if(v<=hudV||RM.matches){hudV=v;show(v);return}
+  const from=hudV,t0=performance.now(),d=900;hudV=v;
+  $("hudtot").parentNode.classList.add("up");
+  const f=t=>{const k=Math.min(1,(t-t0)/d);show(Math.round(from+(v-from)*k));if(k<1)hudRaf=requestAnimationFrame(f);else $("hudtot").parentNode.classList.remove("up")};
+  hudRaf=requestAnimationFrame(f);
+}
 function shareText(){
   const sum=shownSum();
   return "Deep Cut "+(S.mode==="daily"?"daily dive · "+dateStr:"practice dive")+"\n"+S.picks.map((pk,k)=>tierFor(P[S.order[k]],pk).em).join("")+"\n"+sum+"/"+MAX+" · "+fmt(sum*10)+" ft · "+landAt(sum*10);
