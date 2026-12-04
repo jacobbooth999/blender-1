@@ -169,8 +169,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
 .depthbox span{color:var(--bulb);font-size:17px}
 .vault{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;height:200px;margin:14px 0 22px}
 .shaft{position:relative;background:repeating-linear-gradient(#1d1240 0 10px,#130a2b 10px 20px);box-shadow:inset 0 0 0 3px #3b2a7a}
-.shaft i{position:absolute;left:3px;right:3px;top:0;height:0;background:linear-gradient(var(--teal),var(--mag));transition:height 1.2s steps(14)}
-.shaft b{position:absolute;left:-6px;right:-6px;top:0;height:10px;margin-top:-5px;background:var(--bulb);box-shadow:0 0 10px var(--bulb);transition:top 1.2s steps(14)}
+.shaft i{position:absolute;left:3px;right:3px;bottom:0;height:0;background:linear-gradient(var(--bulb),var(--mag));transition:height 1.2s steps(14)}
+.shaft b{position:absolute;left:-6px;right:-6px;bottom:0;height:10px;margin-bottom:-5px;background:var(--bulb);box-shadow:0 0 10px var(--bulb);transition:bottom 1.2s steps(14)}
 .marks{position:relative}
 .marks span{position:absolute;left:0;right:0;transform:translateY(-50%);font-size:15px;line-height:1.1;color:#7c70b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marks span em{font-style:normal;color:#5a4f8a;font-size:14px}
@@ -327,7 +327,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
   <div class="wrap stage">
     <div>
       <div class="marquee">
-        <div class="hud"><span>Score <b id="hudtot">000</b><small>/ 700</small></span><span>Depth <b id="huddep">0 ft</b></span></div>
+        <div class="hud"><span>Score <b id="hudtot">000</b><small>/ 700</small></span><span>Ticket price <b id="huddep">$0.00</b></span></div>
         <div class="mtop"><span>Prompt <b id="pnum">1</b> of <span id="pof">7</span> · <span class="cat" id="pcat">Movies</span></span><span id="pmode">Daily dive</span></div>
         <div class="clock" id="clock" hidden role="timer" aria-label="Time left"><span class="secs" id="secs">25<small>s</small></span><div class="track"><i id="fuse"></i></div></div>
         <h1 id="prompt">Name a Pixar feature film</h1>
@@ -356,8 +356,8 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
     </div>
 
     <aside>
-      <h2>Your dive</h2>
-      <div class="depthbox"><b id="depth">0 ft</b><span id="land">Multiplex lobby</span></div>
+      <h2>Your ticket price</h2>
+      <div class="depthbox"><b id="depth">$0.00</b><span id="land">Bargain matinee</span></div>
       <div class="vault" aria-hidden="true"><div class="shaft"><i id="fill"></i><b id="diver"></b></div><div class="marks" id="marks"></div></div>
       <div class="stubs" id="stubs"></div>
       <div class="total"><span>Score</span><b id="tot">0</b></div>
@@ -387,8 +387,8 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#1a1200" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#1a1200" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#1a1200" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
-        <h3>Dig to the vault floor</h3>
-        <p>Every point takes you 10 feet deeper into the film vault. A perfect 700 reaches the vault floor at 7,000 feet.</p>
+        <h3>Build a pricier ticket</h3>
+        <p>Every point adds 10¢ to your ticket price. A perfect 700 points buys a $70.00 golden ticket.</p>
       </div>
     </div>
     <div class="tiers" id="tiers"></div>
@@ -401,14 +401,14 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
     <div>
       <h2>Yesterday's deepest dives</h2>
       <div class="scroll"><table>
-        <thead><tr><th class="r">#</th><th>Player</th><th>Rarest answer</th><th class="r dp">Depth</th><th class="r">Score</th></tr></thead>
+        <thead><tr><th class="r">#</th><th>Player</th><th>Rarest answer</th><th class="r dp">Ticket</th><th class="r">Score</th></tr></thead>
         <tbody id="lb"></tbody>
       </table></div>
     </div>
     <div class="tip">
       <h2 style="font-size:24px">Scoring</h2>
       <p>Each answer lands in a rarity level worth <b>10, 30, 60, 85 or 100 points</b>, based on how many players gave it so far. A wrong answer or running out of time scores 0.</p>
-      <p>Each point is 10 feet of depth, so a perfect day of seven 100s reaches the vault floor at <b>7,000 feet</b>.</p>
+      <p>Each point adds 10¢ to your ticket price, so a perfect day of seven 100s is worth a <b>$70.00 golden ticket</b>.</p>
       <p>Everyone gets the same seven prompts, which reset at midnight. Finish the daily dive to keep your streak, then play practice dives as long as you like.</p>
     </div>
   </div>
@@ -418,7 +418,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
 <div class="modal" id="sum" hidden role="dialog" aria-modal="true" aria-labelledby="sumh">
   <div class="mbox">
     <h2 id="sumh">Daily dive complete</h2>
-    <div class="sumtop"><b id="sdepth">0 ft</b><span id="sland"></span><span id="sscore"></span></div>
+    <div class="sumtop"><b id="sdepth">$0.00</b><span id="sland"></span><span id="sscore"></span></div>
     <div class="sgrid" id="sgrid"></div>
     <pre id="sshare"></pre>
     <div class="mact"><button class="btn" id="share" type="button">Copy result</button><button class="btn ghost" id="practice" type="button">Practice dive</button><button class="btn ghost" id="closeSum" type="button">See answers</button></div>
@@ -471,8 +471,9 @@ function tierOf(c,tot){const o=c<=1?Infinity:tot/c;let t=TIERS[0];for(const x of
 const cnt=(p,pk)=>pk.idx>=0?p.a[pk.idx][1]:1;
 const shownName=(p,pk)=>pk.idx>=0?p.a[pk.idx][0]:pk.v;
 function tierFor(p,pk){return pk.out?MISS.out:pk.bad?MISS.bad:tierOf(cnt(p,pk),total(p))}
-const LAND=[[0,"Multiplex lobby"],[1000,"Video store"],[2500,"Bargain bin"],[4000,"Film archive"],[5500,"Lost media"],[7000,"Vault floor"]];
-function landAt(ft){let l=LAND[0][1];for(const x of LAND)if(ft>=x[0])l=x[1];return l}
+const LAND=[[0,"Bargain matinee"],[100,"Standard seat"],[250,"3D screening"],[400,"IMAX"],[550,"VIP recliner"],[700,"Golden ticket"]];
+function landAt(pts){let l=LAND[0][1];for(const x of LAND)if(pts>=x[0])l=x[1];return l}
+const money=pts=>"$"+(pts/10).toFixed(2);
 
 const $=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion:reduce)");
@@ -548,7 +549,7 @@ function renderResult(p,tot,pick){
     countUp(Math.round(tot/c));
     $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far."+(pick.fixed?" <span class=\"note\">Spelling fixed from “"+esc(pick.v)+"”.</span>":"");
   }
-  $("pts").innerHTML="+"+t.pts+"<small>points · "+fmt(t.pts*10)+" ft</small>";
+  $("pts").innerHTML="+"+t.pts+"<small>points · +"+money(t.pts)+"</small>";
   $("tier").textContent=t.name;
   $("acts").innerHTML=S.i===N-1?'<button class="btn" id="seesum" type="button">See my dive</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
 }
@@ -556,7 +557,7 @@ function renderResult(p,tot,pick){
 function ticketEl(name,label,t,pts){
   const d=document.createElement("div");
   d.className="tk"+(t.k==="gold"?" gold":t.k==="holo"?" holo":"");
-  d.innerHTML='<span class="side">'+esc(label)+'</span><span class="body"><b>+'+pts+' pts</b><span>'+esc(name)+'</span></span>';
+  d.innerHTML='<span class="side">'+esc(label)+'</span><span class="body"><b>+'+pts+' pts</b><span>'+money(pts)+' · '+esc(name)+'</span></span>';
   return d;
 }
 function printTickets(name,c,tot,o={}){
@@ -665,7 +666,7 @@ function reveal(){
 }
 
 function renderSide(){
-  const sum=shownSum(),ft=sum*10,pct=(ft/(MAX*10)*100).toFixed(2)+"%";
+  const sum=shownSum(),pct=(sum/MAX*100).toFixed(2)+"%";
   $("stubs").innerHTML=S.order.map((pi,k)=>{
     const p=P[pi],pk=S.picks[k],isCur=k===S.i,shown=pk&&!(isCur&&S.phase!=="done");
     const tt=shown?tierFor(p,pk):null;
@@ -675,16 +676,16 @@ function renderSide(){
     return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(sub)+'</span><span class="s">'+(shown?tt.pts:pk?"?":"–")+'</span></div>'}).join("");
   $("tot").textContent=sum+" / "+MAX;
   hudTo(sum);
-  $("depth").textContent=fmt(ft)+" ft";
-  $("land").textContent=landAt(ft);
-  $("fill").style.height=pct;$("diver").style.top=pct;
-  [...$("marks").children].forEach((m,k)=>m.classList.toggle("on",ft>=LAND[k][0]));
+  $("depth").textContent=money(sum);
+  $("land").textContent=landAt(sum);
+  $("fill").style.height=pct;$("diver").style.bottom=pct;
+  [...$("marks").children].forEach((m,k)=>m.classList.toggle("on",sum>=LAND[k][0]));
   $("stats").innerHTML='<div><b>'+ST.streak+'</b>Day streak</div><div><b>'+ST.played+'</b>Dives</div><div><b>'+ST.best+'</b>Best streak</div><div><b>'+ST.bestScore+'</b>Best score</div>';
 }
 
 let hudV=0,hudRaf=0;
 function hudTo(v){
-  const show=x=>{$("hudtot").textContent=String(x).padStart(3,"0");$("huddep").textContent=fmt(x*10)+" ft"};
+  const show=x=>{$("hudtot").textContent=String(x).padStart(3,"0");$("huddep").textContent=money(x)};
   cancelAnimationFrame(hudRaf);
   if(v<=hudV||RM.matches){hudV=v;show(v);return}
   const from=hudV,t0=performance.now(),d=900;hudV=v;
@@ -694,7 +695,7 @@ function hudTo(v){
 }
 function shareText(){
   const sum=shownSum();
-  return "Deep Cut "+(S.mode==="daily"?"daily dive · "+dateStr:"practice dive")+"\n"+S.picks.map((pk,k)=>tierFor(P[S.order[k]],pk).em).join("")+"\n"+sum+"/"+MAX+" · "+fmt(sum*10)+" ft · "+landAt(sum*10);
+  return "Deep Cut "+(S.mode==="daily"?"daily dive · "+dateStr:"practice dive")+"\n"+S.picks.map((pk,k)=>tierFor(P[S.order[k]],pk).em).join("")+"\n"+sum+"/"+MAX+" · "+money(sum)+" "+landAt(sum).toLowerCase();
 }
 function tickNext(){
   const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);
@@ -703,10 +704,10 @@ function tickNext(){
 }
 function openSum(){
   if(S.phase!=="done"||S.i!==N-1)return;
-  const sum=shownSum(),ft=sum*10;
+  const sum=shownSum();
   if(S.mode==="daily")recordDaily(sum);
   $("sumh").textContent=S.mode==="daily"?"Daily dive complete":"Practice dive complete";
-  $("sdepth").textContent=fmt(ft)+" ft";$("sland").textContent="You reached the "+landAt(ft).toLowerCase();
+  $("sdepth").textContent=money(sum);$("sland").textContent="You earned a "+landAt(sum).toLowerCase()+" ticket";
   $("sscore").textContent=sum+" of "+MAX+" points";
   $("sgrid").innerHTML=S.picks.map((pk,k)=>{const t=tierFor(P[S.order[k]],pk);return '<div class="cell c-'+t.k+'"><b>'+(k+1)+'</b><span>'+esc(t.name)+'</span><i>'+t.pts+'</i></div>'}).join("");
   $("sshare").textContent=shareText();
@@ -752,8 +753,8 @@ document.addEventListener("click",e=>{
 const DEMO=[[0,"Toy Story",""],[0,"Coco",""],[0,"The Good Dinosaur",""],[1,"Hank Tate","g"],[1,"Hidetoshi Hasagawa","h"]];
 $("chips").innerHTML=DEMO.map(d=>{const p=P[d[0]],ai=p.a.findIndex(x=>x[0]===d[1]),c=p.a[ai][1];return '<button type="button" class="chip '+d[2]+'" data-demo="'+d[0]+','+ai+'">'+esc(tierOf(c,total(p)).name)+'</button>'}).join("");
 $("tiers").innerHTML=TIERS.map(t=>'<div class="tier"><b>'+t.name+'</b><span class="odd">'+t.odd+'</span><span class="tp">'+t.pts+' pts</span><div class="mini '+(t.k==="gold"?"g":t.k==="holo"?"h":"")+'">'+'<i></i>'.repeat(t.n)+(t.k==="holo"?' <span class="fly">+ they fly</span>':'')+'</div></div>').join("")+'<div class="tier miss"><b>No match / out of time</b><span class="odd">Wrong answer or no answer</span><span class="tp">0 pts</span></div>';
-$("marks").innerHTML=LAND.map(x=>'<span style="top:'+(x[0]/(MAX*10)*100)+'%">'+esc(x[1])+' <em>'+fmt(x[0])+' ft</em></span>').join("");
-$("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r dp">'+fmt(r[2]*10)+' ft</td><td class="r">'+r[2]+'</td></tr>').join("");
+$("marks").innerHTML=LAND.map(x=>'<span style="top:'+(100-x[0]/MAX*100)+'%">'+esc(x[1])+' <em>'+money(x[0])+'</em></span>').join("");
+$("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r dp">'+money(r[2])+'</td><td class="r">'+r[2]+'</td></tr>').join("");
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
