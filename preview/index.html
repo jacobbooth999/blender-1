@@ -36,6 +36,16 @@ nav .links a:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.marquee::before{animation:none}}
 .mtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;color:#b9b2bd;font-size:14px}
 .cat{color:var(--teal);font-weight:600}
+.clock{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin-top:16px}
+.clock[hidden]{display:none}
+.secs{font-family:Bungee,sans-serif;font-size:30px;line-height:1;min-width:2.4em;color:var(--bulb);font-variant-numeric:tabular-nums;white-space:nowrap}
+.secs small{font-family:Figtree;font-size:14px;color:#a39ba8;margin-left:2px}
+.track{height:12px;border-radius:6px;background:#2a2630;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--teal),var(--bulb));transform-origin:left;border-radius:6px}
+.clock.low .secs{color:#ff5a6a;animation:tick 1s steps(1) infinite}
+.clock.low .track i{background:#ff5a6a}
+@keyframes tick{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.clock.low .secs{animation:none}}
 h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(28px,4.6vw,48px);line-height:1.08;margin:18px 0 22px;text-wrap:balance;color:#fff}
 form{display:flex;flex-wrap:wrap;gap:10px}
 input{flex:1 1 220px;font-size:17px;padding:13px 16px;border-radius:10px;border:2px solid #3b3640;background:#1d1b22;color:#fff;min-height:50px}
@@ -154,6 +164,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
     <div>
       <div class="marquee">
         <div class="mtop"><span>Prompt <b id="pnum">1</b> of 5 · <span class="cat" id="pcat">Movies</span></span><span id="pplayers">0 players today</span></div>
+        <div class="clock" id="clock" hidden role="timer" aria-label="Time left"><span class="secs" id="secs">25<small>s</small></span><div class="track"><i id="fuse"></i></div></div>
         <h1 id="prompt">Name a Pixar feature film</h1>
         <form id="f" autocomplete="off">
           <label for="ans" class="sr" hidden>Your answer</label>
@@ -202,7 +213,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="10" width="48" height="34" rx="4" fill="#3a0710"/><rect x="10" y="16" width="36" height="22" rx="2" fill="#ffe9ec"/><circle cx="14" cy="50" r="3" fill="#3a0710"/><circle cx="28" cy="50" r="3" fill="#3a0710"/><circle cx="42" cy="50" r="3" fill="#3a0710"/></svg>
         <h3>Get a prompt</h3>
-        <p>Five prompts a night from movies, TV, games and music: a franchise, a director, a show's cast, an era.</p>
+        <p>Five prompts a night from movies, TV, games and music, with 25 seconds on the clock for each one.</p>
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 14h40v10a6 6 0 0 0 0 8v10H8V32a6 6 0 0 0 0-8z" fill="#2fd3c0"/><path d="M22 14v28" stroke="#062421" stroke-width="2" stroke-dasharray="3 3"/></svg>
@@ -285,7 +296,8 @@ function render(){
   $("ans").disabled=$("go").disabled=!!S.revealed;
   $("ans").value=S.revealed&&pick?pick.v:"";
   $("hint").className="hint";
-  $("hint").textContent=S.revealed?"Locked in. Here's how everyone else answered.":"Your goal: an answer that is correct, but that almost nobody else gave.";
+  $("hint").textContent=S.revealed?(pick&&pick.out?"Time's up.":pick&&pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick&&pick.left!=null?" with "+pick.left+"s to spare":"")+". Here's how everyone else answered."):"You have 25 seconds. Find an answer that is correct, but that almost nobody else gave.";
+  if(S.revealed)stopClock();else startClock();
   $("res").classList.toggle("on",!!S.revealed);
   if(S.revealed)renderResult(p,tot,pick);
   renderStubs();
@@ -295,7 +307,10 @@ function renderResult(p,tot,pick){
   const sorted=p.a.map((x,k)=>({n:x[0],c:x[1],k})).sort((a,b)=>b.c-a.c);
   const max=sorted[0].c;
   let mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
-  if(pick.idx>=0){
+  if(pick.out){
+    $("odds").textContent="Time's up";
+    $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>No tickets this round.</b>";
+  }else if(pick.idx>=0){
     const c=p.a[pick.idx][1];
     $("odds").textContent="1 in "+fmt(Math.round(tot/c));
     $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was said by "+fmt(c)+" of "+fmt(tot)+" players. Rank "+(mine+1)+" of "+sorted.length+" answers.";
@@ -304,13 +319,13 @@ function renderResult(p,tot,pick){
     $("vtext").innerHTML="Nobody else said <b>"+esc(pick.v)+"</b>. On the live site this is checked against the database first; here it counts as a perfect deep cut.";
   }
   $("pts").innerHTML="+"+pick.pts+"<small>points</small>";
-  $("tier").textContent=tierOf(pick.idx>=0?p.a[pick.idx][1]:1,tot).name;
+  $("tier").textContent=pick.out?"No ticket":tierOf(pick.idx>=0?p.a[pick.idx][1]:1,tot).name;
   const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i style="width:'+Math.max(1.5,x.c/max*100).toFixed(1)+'%"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+fmt(x.c)+'</span></div>';
   let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
   if(mine>=6){h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true)}
-  else if(pick.idx<0){h+='<div class="gap">⋯ '+(sorted.length-6)+' more answers</div>'+row({n:pick.v,c:1},"–",true)}
+  else if(pick.idx<0&&!pick.out){h+='<div class="gap">⋯ '+(sorted.length-6)+' more answers</div>'+row({n:pick.v,c:1},"–",true)}
   const rarest=sorted[sorted.length-1];
-  if(mine!==sorted.length-1&&pick.idx>=0)h+='<div class="gap">Rarest valid answer: '+esc(rarest.n)+' ('+fmt(rarest.c)+')</div>';
+  if(mine!==sorted.length-1&&(pick.idx>=0||pick.out))h+='<div class="gap">Rarest valid answer: '+esc(rarest.n)+' ('+fmt(rarest.c)+')</div>';
   $("rows").innerHTML=h;
   const last=S.i===P.length-1;
   $("acts").innerHTML=last?'<button class="btn" id="share" type="button">Copy my results</button><button class="btn ghost" id="again" type="button">Play again</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
@@ -369,30 +384,55 @@ function resetPrinter(){runId++;$("tray").innerHTML="";$("mach").classList.remov
 
 function renderStubs(){
   $("stubs").innerHTML=P.map((p,k)=>{
-    const pk=S.picks[k],tt=pk?tierOf(pk.idx>=0?p.a[pk.idx][1]:1,total(p)):null;
+    const pk=S.picks[k],tt=pk?(pk.out?{k:"",name:"No ticket"}:tierOf(pk.idx>=0?p.a[pk.idx][1]:1,total(p))):null;
     const cls=k===S.i&&!S.revealed?"now":pk?(tt.k==="gold"||tt.k==="holo"?tt.k:""):"todo";
     const ans=pk?esc(pk.v):k===S.i?"Your turn":"Locked";
     return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(tt?tt.name:p.q.replace(/^Name an? /,""))+'</span><span class="s">'+(pk?pk.pts:"–")+'</span></div>'}).join("");
   $("tot").textContent=S.picks.reduce((t,x)=>t+(x?x.pts:0),0);
 }
 
+const LIMIT=25;
+let clockT=0;
+function startClock(){
+  if(!S.deadline)S.deadline=Date.now()+LIMIT*1000;
+  $("clock").hidden=false;
+  clearInterval(clockT);tickClock();clockT=setInterval(tickClock,100);
+}
+function stopClock(){clearInterval(clockT);clockT=0;$("clock").hidden=true}
+function tickClock(){
+  const ms=Math.max(0,S.deadline-Date.now()),sec=Math.ceil(ms/1000);
+  $("secs").innerHTML=sec+"<small>s</small>";
+  $("fuse").style.transform="scaleX("+(ms/(LIMIT*1000)).toFixed(4)+")";
+  $("clock").classList.toggle("low",sec<=5);
+  if(ms<=0)timeUp();
+}
+function timeUp(){
+  stopClock();
+  const v=$("ans").value.trim();
+  if(v){lock(v,null);S.picks[S.i].auto=true;render();return}
+  S.picks[S.i]={v:"Time's up",idx:-1,pts:0,out:true};S.revealed=true;S.deadline=0;render();
+  runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Time's up<small>No tickets printed</small>";
+}
+function lock(v,left){
+  const p=P[S.i],tot=total(p),idx=find(p,v);
+  const pts=idx>=0?score(p.a[idx][1],tot):100;
+  S.picks[S.i]={v,idx,pts,left};S.revealed=true;S.deadline=0;render();
+  printTickets(idx>=0?p.a[idx][0]:v,idx>=0?p.a[idx][1]:1,tot);
+  $("res").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"});
+}
 $("f").addEventListener("submit",e=>{
   e.preventDefault();
   const v=$("ans").value.trim();
   if(!v){$("hint").textContent="Type an answer first.";$("hint").className="hint err";return}
-  const p=P[S.i],tot=total(p),idx=find(p,v);
-  const pts=idx>=0?score(p.a[idx][1],tot):100;
-  S.picks[S.i]={v,idx,pts};S.revealed=true;render();
-  printTickets(idx>=0?p.a[idx][0]:v,idx>=0?p.a[idx][1]:1,tot);
-  $("res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+  lock(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)));
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="next"){S.i++;S.revealed=false;resetPrinter();render();$("ans").focus()}
-  if(t.id==="again"){S={i:0,picks:[],revealed:false};resetPrinter();render();$("ans").focus()}
+  if(t.id==="next"){S.i++;S.revealed=false;S.deadline=0;resetPrinter();render();$("ans").focus()}
+  if(t.id==="again"){S={i:0,picks:[],revealed:false,deadline:0};resetPrinter();render();$("ans").focus()}
   if(t.dataset.demo){const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];printTickets(p.a[ai][0],p.a[ai][1],total(p));$("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"})}
   if(t.id==="share"){
-    const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+x.v+" (+"+x.pts+")").join("\n");
+    const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+(x.out?"Ran out of time":x.v)+" (+"+x.pts+")").join("\n");
     navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
   }
 });
