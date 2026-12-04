@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Cut Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a nightly game show for film and TV fans, playful but tidy
+   IDEA a cinema lobby: letterboard marquee for the prompt, ticket stubs for your rounds, box-office tally for the reveal
+   PICTURE the marquee board with bulbs, holding today's prompt and your answer, the tally of every player's answers beneath
+   COLOUR velvet crimson ground, black letterboard, warm bulb white, ticket teal accent for "you"
+   TYPE Bungee for marquee letters and big numbers + Figtree for text
+   LAYOUT laptop: marquee and tally left, ticket stubs column right; phone: marquee, input, tally, stubs stacked */
+:root{color-scheme:dark;--bg:#6b0c1c;--bg2:#4a0613;--board:#111014;--ink:#fff3ee;--soft:#f3c9cf;--bulb:#fff4d6;--teal:#2fd3c0;--stub:#ffe9ec;--stubink:#3a0710}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.curtain{background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 18px,rgba(255,255,255,.03) 18px 38px,rgba(0,0,0,.1) 38px 60px),linear-gradient(var(--bg),var(--bg2))}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px max(5vw,16px);background:var(--bg2);border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:Bungee,sans-serif;font-size:24px;text-decoration:none;letter-spacing:.01em}
+.logo span{color:var(--teal)}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto}
+nav .links a{text-decoration:none;color:var(--soft);padding:10px 0}
+nav .links a:hover{color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.marquee{position:relative;background:var(--board);border-radius:14px;padding:34px clamp(18px,4vw,44px) 30px;box-shadow:0 0 0 10px #2a0a10,0 0 0 12px #c99a5b}
+.marquee::before{content:"";position:absolute;inset:-7px;border-radius:18px;pointer-events:none;background:radial-gradient(circle,var(--bulb) 0 3px,rgba(255,240,200,.35) 4px,transparent 6px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:7px;animation:chase 1.2s steps(2) infinite}
+@keyframes chase{50%{background-position:11px 0}}
+@media(prefers-reduced-motion:reduce){.marquee::before{animation:none}}
+.mtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;color:#b9b2bd;font-size:14px}
+.cat{color:var(--teal);font-weight:600}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(28px,4.6vw,48px);line-height:1.08;margin:18px 0 22px;text-wrap:balance;color:#fff}
+form{display:flex;flex-wrap:wrap;gap:10px}
+input{flex:1 1 220px;font-size:17px;padding:13px 16px;border-radius:10px;border:2px solid #3b3640;background:#1d1b22;color:#fff;min-height:50px}
+input::placeholder{color:#8d8592}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:0;background:var(--teal);color:#062421;font-weight:800;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:#3b3640;color:#a39ba8;cursor:default}
+input:disabled{color:#d8d0db}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.3)}
+.hint{margin:10px 0 0;font-size:14px;color:#a39ba8}
+.err{color:#ff9aa8}
+.result{margin-top:28px;display:none}
+.result.on{display:block}
+.verdict{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;padding-bottom:18px;border-bottom:1px dashed #3b3640}
+.big{font-family:Bungee,sans-serif;font-size:clamp(36px,7vw,64px);line-height:1;color:var(--teal);white-space:nowrap}
+.vtext{flex:1 1 220px;color:#d8d0db}
+.vtext b{color:#fff}
+.pts{font-family:Bungee,sans-serif;font-size:28px;white-space:nowrap}
+.pts small{font-family:Figtree;font-size:14px;color:#a39ba8;display:block}
+.tally{margin-top:16px}
+.tally h2{font-size:15px;font-weight:600;color:#b9b2bd;margin:0 0 10px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.rk{color:#7e7684;text-align:right;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:30px;border-radius:6px;background:#1d1b22;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:#3a3440;border-radius:6px}
+.bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 16px)}
+.row.me .bar i{background:var(--teal)}
+.row.me .bar{background:rgba(47,211,192,.18)}
+.row.me .bar span{color:#fff;font-weight:800}
+.row.me .bar{outline:2px solid var(--teal)}
+.ct{font-variant-numeric:tabular-nums;color:#c9c1cc;white-space:nowrap;text-align:right;min-width:4.5em}
+.gap{color:#6f6874;padding:2px 0 2px 3.2em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+aside h2{font-family:Bungee,sans-serif;font-weight:400;font-size:20px;margin:0 0 12px}
+.stubs{display:grid;gap:10px}
+.stub{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--stub);color:var(--stubink);padding:10px 16px 10px 12px;border-radius:6px;-webkit-mask:radial-gradient(circle 8px at 52px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 52px 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 8px at 52px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 52px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.stub .n{font-family:Bungee,sans-serif;font-size:22px;text-align:center;border-right:2px dashed rgba(58,7,16,.3);padding-right:8px}
+.stub .q{font-size:14px;line-height:1.3}
+.stub .q b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stub .s{font-family:Bungee,sans-serif;font-size:18px;white-space:nowrap}
+.stub.now{background:var(--teal);color:#062421}
+.stub.todo{opacity:.55}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
+.total b{font-family:Bungee,sans-serif;font-size:30px;font-weight:400}
+.sample{font-size:13px;color:var(--soft);margin-top:14px}
+.how{background:var(--stub);color:var(--stubink)}
+.how h2,.lead h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(26px,3.6vw,38px);line-height:1.08;margin:0 0 20px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.steps h3{margin:0 0 6px;font-size:19px}
+.steps p{margin:0;max-width:40ch}
+.steps .ic{width:56px;height:56px;margin-bottom:10px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.cats span{background:#fff;border:2px solid var(--stubink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+.lead{background:var(--bg2)}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--soft);font-weight:600;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.2)}
+td{padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead p{color:var(--soft);max-width:52ch}
+.lead .tip{background:#2a0a10;border-radius:12px;padding:20px}
+.lead .tip b{color:var(--teal)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding:22px max(5vw,16px);background:#2a0a10;color:var(--soft);font-size:14px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.stubs{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.lgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}nav .links{margin-left:0}.marquee{box-shadow:0 0 0 6px #2a0a10,0 0 0 8px #c99a5b}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#play">Deep<span>Cut</span></a>
+  <div class="links"><a href="#play">Today's reel</a><a href="#how">How to play</a><a href="#leaders">Leaderboard</a></div>
+</nav>
+
+<main>
+<section class="band curtain" id="play">
+  <div class="wrap stage">
+    <div>
+      <div class="marquee">
+        <div class="mtop"><span>Prompt <b id="pnum">1</b> of 5 · <span class="cat" id="pcat">Movies</span></span><span id="pplayers">0 players today</span></div>
+        <h1 id="prompt">Name a Pixar feature film</h1>
+        <form id="f" autocomplete="off">
+          <label for="ans" class="sr" hidden>Your answer</label>
+          <input id="ans" placeholder="Think deeper than the obvious one…" maxlength="60">
+          <button class="btn" type="submit" id="go">Lock it in</button>
+        </form>
+        <p class="hint" id="hint">Your goal: an answer that is correct, but that almost nobody else gave.</p>
+
+        <div class="result" id="res">
+          <div class="verdict">
+            <div class="big" id="odds">1 in 43</div>
+            <div class="vtext" id="vtext"></div>
+            <div class="pts" id="pts"></div>
+          </div>
+          <div class="tally">
+            <h2 id="thead">What everyone said</h2>
+            <div id="rows"></div>
+          </div>
+          <div class="actions" id="acts"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <h2>Your tickets</h2>
+      <div class="stubs" id="stubs"></div>
+      <div class="total"><span>Tonight's score</span><b id="tot">0</b></div>
+      <p class="sample">Preview with sample answers and player counts.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>Be the only one who thought of it</h2>
+    <div class="steps">
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="10" width="48" height="34" rx="4" fill="#3a0710"/><rect x="10" y="16" width="36" height="22" rx="2" fill="#ffe9ec"/><circle cx="14" cy="50" r="3" fill="#3a0710"/><circle cx="28" cy="50" r="3" fill="#3a0710"/><circle cx="42" cy="50" r="3" fill="#3a0710"/></svg>
+        <h3>Get a prompt</h3>
+        <p>Five prompts a night from movies, TV, games and music: a franchise, a director, a show's cast, an era.</p>
+      </div>
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 14h40v10a6 6 0 0 0 0 8v10H8V32a6 6 0 0 0 0-8z" fill="#2fd3c0"/><path d="M22 14v28" stroke="#062421" stroke-width="2" stroke-dasharray="3 3"/></svg>
+        <h3>Dig for a deep cut</h3>
+        <p>Answers are checked against a film and TV database. A wrong answer scores zero, so no making things up.</p>
+      </div>
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#3a0710" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#3a0710" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#3a0710" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
+        <h3>See where you landed</h3>
+        <p>Once you lock in, the tally shows every answer. The fewer people who matched you, the more you score. Only one? 100 points.</p>
+      </div>
+    </div>
+    <div class="cats"><span>Pixar &amp; animation</span><span>Sitcom casts</span><span>Best Picture winners</span><span>Video games</span><span>Fantasy TV</span><span>Horror villains</span><span>90s blockbusters</span><span>Anime</span><span>Movie soundtracks</span></div>
+  </div>
+</section>
+
+<section class="band lead" id="leaders">
+  <div class="wrap lgrid">
+    <div>
+      <h2>Last night's leaders</h2>
+      <table>
+        <thead><tr><th class="r">#</th><th>Player</th><th>Deepest cut</th><th class="r">Score</th></tr></thead>
+        <tbody id="lb"></tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <h2 style="font-size:24px">Scoring</h2>
+      <p>Points fall as more players match you. If 1 in 2 people gave your answer you get a few points; if you were <b>1 in 50,000</b> you get close to 100.</p>
+      <p>A correct answer that nobody else gave earns the full 100 and a gold ticket on your profile.</p>
+      <p>Prompts reset at midnight, so everyone plays the same five.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><span>Deep Cut · a nightly game of obscure movie and TV answers</span><span>Design preview, all numbers are sample data</span></footer>
+
+<script>
+{
+const P=[
+ {cat:"Movies",q:"Name a Pixar feature film",a:[["Toy Story",14210],["Finding Nemo",9880],["Up",6940],["Monsters, Inc.",5120],["Cars",3870],["Inside Out",3410],["Coco",2950],["WALL-E",2700,"wall e"],["The Incredibles",2330,"incredibles"],["Ratatouille",1990],["Brave",1120],["Toy Story 3",980],["Inside Out 2",880],["Soul",760],["A Bug's Life",690,"bugs life"],["Luca",610],["Turning Red",520],["Finding Dory",450],["Toy Story 2",410],["Onward",402],["Elemental",330],["Incredibles 2",300],["Monsters University",280],["Toy Story 4",260],["The Good Dinosaur",214,"good dinosaur"],["Cars 2",160],["Lightyear",95],["Cars 3",70],["Elio",41]]},
+ {cat:"TV",q:"Name a character from The Office (US)",a:[["Michael Scott",18040,"michael"],["Dwight Schrute",12110,"dwight"],["Jim Halpert",8020,"jim"],["Pam Beesly",5130,"pam|pam halpert"],["Kevin Malone",3080,"kevin"],["Creed Bratton",2510,"creed"],["Stanley Hudson",1810,"stanley"],["Angela Martin",1620,"angela"],["Andy Bernard",1500,"andy"],["Toby Flenderson",1210,"toby"],["Oscar Martinez",1100,"oscar"],["Ryan Howard",900,"ryan"],["Kelly Kapoor",800,"kelly"],["Meredith Palmer",700,"meredith"],["Darryl Philbin",650,"darryl"],["Phyllis Vance",600,"phyllis"],["Erin Hannon",500,"erin"],["Jan Levinson",420,"jan"],["Holly Flax",300,"holly"],["Gabe Lewis",180,"gabe"],["Bob Vance",160,"bob vance vance refrigeration"],["Roy Anderson",150,"roy"],["Mose Schrute",140,"mose"],["Robert California",120],["David Wallace",110],["Nellie Bertram",90,"nellie"],["Todd Packer",85],["Karen Filippelli",70,"karen"],["Pete Miller",45,"pete"],["Clark Green",40,"clark"],["Deangelo Vickers",35,"deangelo"],["Nate Nickerson",30,"nate"],["Hank Tate",22,"hank"]]},
+ {cat:"TV",q:"Name a TV series with a dragon in it",a:[["Game of Thrones",21300,"got"],["House of the Dragon",9020,"hotd"],["Avatar: The Last Airbender",3100,"avatar|atla|avatar the last airbender"],["Dragon Ball Z",2540,"dbz|dragon ball"],["The Witcher",2010,"witcher"],["Pokémon",1600,"pokemon"],["Dragon Tales",1200],["Merlin",900],["Dragons: Riders of Berk",800,"riders of berk|dragons"],["The Dragon Prince",700,"dragon prince"],["The Legend of Korra",600,"korra|legend of korra"],["American Dragon: Jake Long",450,"american dragon|jake long"],["Wings of Fire",300],["Once Upon a Time",250],["Miss Kobayashi's Dragon Maid",180,"dragon maid"],["Puff the Magic Dragon",60]]},
+ {cat:"Games",q:"Name a video game with a number in its title",a:[["Grand Theft Auto V",15100,"gta 5|gta v|grand theft auto 5"],["Red Dead Redemption 2",7020,"rdr2|red dead 2"],["Final Fantasy VII",6010,"final fantasy 7|ff7"],["Half-Life 2",4030,"half life 2"],["Resident Evil 4",3610,"re4"],["Portal 2",3500],["Super Mario 64",3020,"mario 64"],["Left 4 Dead",2800,"left 4 dead 2|l4d"],["Fallout 4",2210],["Call of Duty: Black Ops 2",2000,"black ops 2"],["Persona 5",1900],["Dark Souls 3",1500,"dark souls iii"],["Mass Effect 2",1100],["Kingdom Hearts II",900,"kingdom hearts 2"],["Tetris 99",210],["Doom 64",120],["Zero Escape: 999",35,"999|nine hours nine persons nine doors"]]},
+ {cat:"Movies",q:"Name a Best Picture winner",a:[["Titanic",12040],["The Godfather",8010,"godfather"],["Oppenheimer",6020],["Parasite",5050],["Forrest Gump",4500],["Gladiator",3010],["The Return of the King",2600,"return of the king|lord of the rings|lotr"],["Everything Everywhere All at Once",2200,"everything everywhere"],["Schindler's List",2000,"schindlers list"],["Casablanca",1800],["Moonlight",1200],["Braveheart",1100],["Slumdog Millionaire",1000],["Rocky",950],["No Country for Old Men",800],["The Shape of Water",700,"shape of water"],["CODA",600],["Birdman",520],["Green Book",500],["Spotlight",450],["Anora",420],["Rain Man",400],["The Artist",380],["Chicago",350],["Annie Hall",300],["Wings",60],["Marty",30],["Tom Jones",25],["Cavalcade",12]]}
+];
+const LB=[["reelrachel","Cavalcade",462],["boothmonster","Hank Tate",451],["nightowl_film","Zero Escape: 999",438],["dvdbinpicks","Elio",430],["popcornprophet","Puff the Magic Dragon",417],["kubrickfan88","Marty",409]];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g,"and").replace(/[^a-z0-9 ]/g," ").replace(/^the /,"").replace(/\s+/g," ").trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("en-US");
+const total=p=>p.a.reduce((t,x)=>t+x[1],0);
+function find(p,v){const n=norm(v);if(!n)return -1;return p.a.findIndex(x=>norm(x[0])===n||(x[2]||"").split("|").some(al=>norm(al)===n))}
+function score(count,tot){if(count<=1)return 100;return Math.max(1,Math.round(100*(1-Math.log(count)/Math.log(tot))))}
+
+const $=id=>document.getElementById(id);
+let S={i:0,picks:[{v:"The Good Dinosaur",idx:24,pts:0,odds:0}],revealed:true};
+
+function start(saved){
+  if(saved&&Array.isArray(saved.picks))S=saved;
+  const p0=P[0],t0=total(p0),c0=p0.a[24][1];
+  if(!saved||!saved.picks){S.picks[0].pts=score(c0,t0);S.picks[0].odds=Math.round(t0/c0)}
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+}
+
+function render(){
+  const p=P[S.i],tot=total(p);
+  $("pnum").textContent=S.i+1;$("pcat").textContent=p.cat;$("prompt").textContent=p.q;
+  $("pplayers").textContent=fmt(tot)+" players tonight";
+  const pick=S.picks[S.i];
+  $("ans").disabled=$("go").disabled=!!S.revealed;
+  $("ans").value=S.revealed&&pick?pick.v:"";
+  $("hint").className="hint";
+  $("hint").textContent=S.revealed?"Locked in. Here's how everyone else answered.":"Your goal: an answer that is correct, but that almost nobody else gave.";
+  $("res").classList.toggle("on",!!S.revealed);
+  if(S.revealed)renderResult(p,tot,pick);
+  renderStubs();
+}
+
+function renderResult(p,tot,pick){
+  const sorted=p.a.map((x,k)=>({n:x[0],c:x[1],k})).sort((a,b)=>b.c-a.c);
+  const max=sorted[0].c;
+  let mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
+  if(pick.idx>=0){
+    const c=p.a[pick.idx][1];
+    $("odds").textContent="1 in "+fmt(Math.round(tot/c));
+    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was said by "+fmt(c)+" of "+fmt(tot)+" players. Rank "+(mine+1)+" of "+sorted.length+" answers.";
+  }else{
+    $("odds").textContent="1 of 1";
+    $("vtext").innerHTML="Nobody else said <b>"+esc(pick.v)+"</b>. On the live site this is checked against the database first; here it counts as a perfect deep cut.";
+  }
+  $("pts").innerHTML="+"+pick.pts+"<small>points</small>";
+  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i style="width:'+Math.max(1.5,x.c/max*100).toFixed(1)+'%"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+fmt(x.c)+'</span></div>';
+  let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
+  if(mine>=6){h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true)}
+  else if(pick.idx<0){h+='<div class="gap">⋯ '+(sorted.length-6)+' more answers</div>'+row({n:pick.v,c:1},"–",true)}
+  const rarest=sorted[sorted.length-1];
+  if(mine!==sorted.length-1&&pick.idx>=0)h+='<div class="gap">Rarest valid answer: '+esc(rarest.n)+' ('+fmt(rarest.c)+')</div>';
+  $("rows").innerHTML=h;
+  const last=S.i===P.length-1;
+  $("acts").innerHTML=last?'<button class="btn" id="share" type="button">Copy my results</button><button class="btn ghost" id="again" type="button">Play again</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
+}
+
+function renderStubs(){
+  $("stubs").innerHTML=P.map((p,k)=>{
+    const pk=S.picks[k],cls=k===S.i&&!S.revealed?"now":pk?"":"todo";
+    const ans=pk?esc(pk.v):k===S.i?"Your turn":"Locked";
+    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(p.q.replace(/^Name an? /,""))+'</span><span class="s">'+(pk?pk.pts:"–")+'</span></div>'}).join("");
+  $("tot").textContent=S.picks.reduce((t,x)=>t+(x?x.pts:0),0);
+}
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("ans").value.trim();
+  if(!v){$("hint").textContent="Type an answer first.";$("hint").className="hint err";return}
+  const p=P[S.i],tot=total(p),idx=find(p,v);
+  const pts=idx>=0?score(p.a[idx][1],tot):100;
+  S.picks[S.i]={v,idx,pts};S.revealed=true;render();
+  $("res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="next"){S.i++;S.revealed=false;render();$("ans").focus()}
+  if(t.id==="again"){S={i:0,picks:[],revealed:false};render();$("ans").focus()}
+  if(t.id==="share"){
+    const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+x.v+" (+"+x.pts+")").join("\n");
+    navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
+  }
+});
+$("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r">'+r[2]+'</td></tr>').join("");
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
