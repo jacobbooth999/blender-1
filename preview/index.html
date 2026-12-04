@@ -57,6 +57,10 @@ input::placeholder{color:#8d8592}
 input:disabled{color:#d8d0db}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.3)}
 .hint{margin:10px 0 0;font-size:14px;color:#a39ba8}
+.wait{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-top:8px;font-size:14px;color:#d8d0db}
+.wait[hidden]{display:none}
+.wait b{color:var(--bulb);font-variant-numeric:tabular-nums}
+.link{min-height:44px;background:none;border:0;color:var(--teal);text-decoration:underline;cursor:pointer;padding:0}
 .err{color:#ff9aa8}
 .result{margin-top:28px;display:none}
 .result.on{display:block}
@@ -71,7 +75,7 @@ input:disabled{color:#d8d0db}
 .row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
 .rk{color:#7e7684;text-align:right;font-variant-numeric:tabular-nums}
 .bar{position:relative;height:30px;border-radius:6px;background:#1d1b22;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;background:#3a3440;border-radius:6px}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:#3a3440;border-radius:6px;transition:width .9s cubic-bezier(.2,.7,.3,1)}
 .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 16px)}
 .row.me .bar i{background:var(--teal)}
 .row.me .bar{background:rgba(47,211,192,.18)}
@@ -171,7 +175,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
           <input id="ans" placeholder="Think deeper than the obvious one…" maxlength="60">
           <button class="btn" type="submit" id="go">Lock it in</button>
         </form>
-        <p class="hint" id="hint">Your goal: an answer that is correct, but that almost nobody else gave.</p>
+        <p class="hint" id="hint">You have 25 seconds. Find an answer that is correct, but that almost nobody else gave.</p>
+        <div class="wait" id="wait" hidden><span>Players locked in: <b id="wcount">0</b></span><button class="link" id="skip" type="button">Skip the wait (preview only)</button></div>
 
         <div class="printer" aria-live="polite">
           <div class="mach" id="mach"><span class="led"></span><div class="screen" id="scr">Ready<small>Waiting for your answer</small></div></div>
@@ -223,7 +228,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#3a0710" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#3a0710" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#3a0710" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
         <h3>See where you landed</h3>
-        <p>Once you lock in, the tally shows every answer. The rarer your answer, the more tickets the machine prints. Nobody else? They fly out.</p>
+        <p>Answers stay sealed until the clock runs out. Then the machine prints one ticket at a time, and the rarer your answer, the longer it keeps going.</p>
       </div>
     </div>
     <div class="tiers" id="tiers"></div>
@@ -277,160 +282,207 @@ function tierOf(c,tot){const o=c<=1?Infinity:tot/c;let t=TIERS[0];for(const x of
 function score(count,tot){if(count<=1)return 100;return Math.max(1,Math.round(100*(1-Math.log(count)/Math.log(tot))))}
 
 const $=id=>document.getElementById(id);
-let S={i:0,picks:[{v:"The Good Dinosaur",idx:24,pts:0,odds:0}],revealed:true};
+const RM=matchMedia("(prefers-reduced-motion:reduce)");
+const LIMIT=25;
+const STEP=[0,0,1,2,2,3,3,4,4];
+const cnt=(p,pk)=>pk.idx>=0?p.a[pk.idx][1]:1;
+const shownName=(p,pk)=>pk.idx>=0?p.a[pk.idx][0]:pk.v;
+let S={i:0,picks:[{v:"The Good Dinosaur",idx:24,pts:0,left:21}],phase:"sealed",deadline:0};
+let clockT=0,runId=0,fresh=false;
 
 function start(saved){
-  if(saved&&Array.isArray(saved.picks))S=saved;
-  const p0=P[0],t0=total(p0),c0=p0.a[24][1];
-  if(!saved||!saved.picks){S.picks[0].pts=score(c0,t0);S.picks[0].odds=Math.round(t0/c0)}
+  if(saved&&Array.isArray(saved.picks)&&saved.phase)S=saved;
+  else{const p=P[0];S.picks[0].pts=score(cnt(p,S.picks[0]),total(p));S.deadline=Date.now()+5000}
+  if(S.phase==="reveal")S.phase="done";
   window.claude?.hot?.snapshot?.(()=>S);
   render();
-  if(S.revealed){const p=P[S.i],pk=S.picks[S.i];printTickets(pk.v,pk.idx>=0?p.a[pk.idx][1]:1,total(p))}
+  const p=P[S.i],pk=S.picks[S.i];
+  if(S.phase==="sealed")sealedScreen();
+  if(S.phase==="done"&&pk&&!pk.out)printTickets(shownName(p,pk),cnt(p,pk),total(p),{instant:true,label:"Round "+(S.i+1)});
 }
 
 function render(){
-  const p=P[S.i],tot=total(p);
+  const p=P[S.i],tot=total(p),pick=S.picks[S.i],ph=S.phase;
   $("pnum").textContent=S.i+1;$("pcat").textContent=p.cat;$("prompt").textContent=p.q;
   $("pplayers").textContent=fmt(tot)+" players tonight";
-  const pick=S.picks[S.i];
-  $("ans").disabled=$("go").disabled=!!S.revealed;
-  $("ans").value=S.revealed&&pick?pick.v:"";
-  $("hint").className="hint";
-  $("hint").textContent=S.revealed?(pick&&pick.out?"Time's up.":pick&&pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick&&pick.left!=null?" with "+pick.left+"s to spare":"")+". Here's how everyone else answered."):"You have 25 seconds. Find an answer that is correct, but that almost nobody else gave.";
-  if(S.revealed)stopClock();else startClock();
-  $("res").classList.toggle("on",!!S.revealed);
-  if(S.revealed)renderResult(p,tot,pick);
+  $("ans").disabled=$("go").disabled=ph!=="play";
+  if(ph!=="play")$("ans").value=pick&&!pick.out?pick.v:"";
+  const h=$("hint");h.className="hint";
+  h.textContent=ph==="play"?"You have 25 seconds. Find an answer that is correct, but that almost nobody else gave."
+    :ph==="sealed"?"Sealed"+(pick.left!=null?" with "+pick.left+"s to spare":"")+". Nobody sees any answers until the clock runs out."
+    :ph==="reveal"?(pick.out?"Time's up.":pick.auto?"Time's up, so we sealed what you'd typed. Let's see how deep it goes…":"Round over. Let's see how deep that cut goes…")
+    :pick.out?"Time's up. Here's what everyone else said.":"Round over. Here's how everyone answered.";
+  $("wait").hidden=ph!=="sealed";
+  if(ph==="play"||ph==="sealed")startClock();else stopClock();
+  $("res").classList.toggle("on",ph==="done");
+  if(ph==="done")renderResult(p,tot,pick);
   renderStubs();
+}
+
+function countUp(n){
+  const el=$("odds");
+  if(!fresh||RM.matches){el.textContent="1 in "+fmt(n);return}
+  const t0=performance.now(),d=1200;
+  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-(1-k)**3;el.textContent="1 in "+fmt(Math.max(1,Math.round(1+(n-1)*e)));if(k<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f);
 }
 
 function renderResult(p,tot,pick){
   const sorted=p.a.map((x,k)=>({n:x[0],c:x[1],k})).sort((a,b)=>b.c-a.c);
   const max=sorted[0].c;
-  let mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
+  const mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
   if(pick.out){
     $("odds").textContent="Time's up";
     $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>No tickets this round.</b>";
   }else if(pick.idx>=0){
     const c=p.a[pick.idx][1];
-    $("odds").textContent="1 in "+fmt(Math.round(tot/c));
+    countUp(Math.round(tot/c));
     $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was said by "+fmt(c)+" of "+fmt(tot)+" players. Rank "+(mine+1)+" of "+sorted.length+" answers.";
   }else{
     $("odds").textContent="1 of 1";
     $("vtext").innerHTML="Nobody else said <b>"+esc(pick.v)+"</b>. On the live site this is checked against the database first; here it counts as a perfect deep cut.";
   }
   $("pts").innerHTML="+"+pick.pts+"<small>points</small>";
-  $("tier").textContent=pick.out?"No ticket":tierOf(pick.idx>=0?p.a[pick.idx][1]:1,tot).name;
-  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i style="width:'+Math.max(1.5,x.c/max*100).toFixed(1)+'%"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+fmt(x.c)+'</span></div>';
+  $("tier").textContent=pick.out?"No ticket":tierOf(cnt(p,pick),tot).name;
+  let n=0;
+  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i data-w="'+Math.max(1.5,x.c/max*100).toFixed(1)+'" style="transition-delay:'+(n++*90)+'ms"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+fmt(x.c)+'</span></div>';
   let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
   if(mine>=6){h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true)}
   else if(pick.idx<0&&!pick.out){h+='<div class="gap">⋯ '+(sorted.length-6)+' more answers</div>'+row({n:pick.v,c:1},"–",true)}
   const rarest=sorted[sorted.length-1];
   if(mine!==sorted.length-1&&(pick.idx>=0||pick.out))h+='<div class="gap">Rarest valid answer: '+esc(rarest.n)+' ('+fmt(rarest.c)+')</div>';
   $("rows").innerHTML=h;
+  const bars=[...$("rows").querySelectorAll(".bar i")];
+  if(fresh&&!RM.matches)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>{b.style.width=b.dataset.w+"%"})));
+  else bars.forEach(b=>{b.style.transition="none";b.style.width=b.dataset.w+"%"});
   const last=S.i===P.length-1;
   $("acts").innerHTML=last?'<button class="btn" id="share" type="button">Copy my results</button><button class="btn ghost" id="again" type="button">Play again</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
 }
 
-const RM=matchMedia("(prefers-reduced-motion:reduce)");
-let runId=0;
-function ticketEl(name,odds,t){
+function ticketEl(name,label,t){
   const d=document.createElement("div");
   d.className="tk"+(t.k==="gold"?" gold":t.k==="holo"?" holo":"");
-  d.innerHTML='<span class="side">Admit 1</span><span class="body"><b>'+esc(name)+'</b><span>'+esc(odds)+'</span></span>';
+  d.innerHTML='<span class="side">Admit 1</span><span class="body"><b>'+esc(name)+'</b><span>'+esc(label)+'</span></span>';
   return d;
 }
-function printTickets(name,c,tot){
-  const id=++runId,t=tierOf(c,tot),tray=$("tray"),mach=$("mach");
-  const odds=c<=1?"1 of 1":"1 in "+fmt(Math.round(tot/c));
+function printTickets(name,c,tot,o={}){
+  const id=++runId,t=tierOf(c,tot),tray=$("tray"),mach=$("mach"),scr=$("scr");
+  const odds=c<=1?"1 of 1":"1 in "+fmt(Math.round(tot/c)),label=o.label||"Demo";
   tray.innerHTML="";
-  $("scr").innerHTML=esc(t.name)+"<small>Printing "+t.n+" ticket"+(t.n>1?"s":"")+"…</small>";
-  mach.classList.add("busy");
-  const W=tray.clientWidth,span=Math.max(0,W/2-100),gap=t.k==="holo"?220:t.n>2?380:520;
+  const W=tray.clientWidth,span=Math.max(0,W/2-100),els=[],still=o.instant||RM.matches;
   let seed=(name.length*7919+c)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  for(let i=0;i<t.n;i++){
-    const el=ticketEl(name,odds,t);tray.appendChild(el);
+  const place=i=>{
+    const lv=TIERS[STEP[i+1]],el=ticketEl(name,label,lv);tray.appendChild(el);els.push(el);
+    if(lv.k==="gold"||lv.k==="holo")els.forEach(e=>{if(!e.classList.contains(lv.k)){e.classList.remove("gold","holo");e.classList.add(lv.k);if(!still)e.animate([{filter:"brightness(1.9)"},{filter:"none"}],{duration:600})}});
     const dx=(rnd()*2-1)*span*(t.n>1?1:0),py=130-i*4,r=(rnd()*2-1)*(t.n>1?14:4);
     const end='translate('+dx.toFixed(0)+'px,'+py+'px) rotate('+r.toFixed(1)+'deg)';
-    if(RM.matches){el.style.transform=end;continue}
-    el.animate([{transform:"translate(0,-40px)"},{transform:"translate(0,34px)",offset:.45},{transform:"translate(0,40px)",offset:.62},{transform:end}],{duration:1050,delay:i*gap,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"});
+    if(still)el.style.transform=end;
+    else el.animate([{transform:"translate(0,-40px)"},{transform:"translate(0,34px)",offset:.45},{transform:"translate(0,40px)",offset:.62},{transform:end}],{duration:1000,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"});
+    return lv;
+  };
+  const final=()=>{mach.classList.remove("busy");scr.innerHTML=esc(t.name)+"<small>"+esc(odds)+" · "+esc(name)+"</small>"};
+  if(o.instant){for(let i=0;i<t.n;i++)place(i);final();if(o.onDone)o.onDone();return}
+  mach.classList.add("busy");
+  scr.innerHTML="Scanning<small>Checking "+fmt(tot)+" answers…</small>";
+  let at=RM.matches?300:1800;
+  for(let i=0;i<t.n;i++){
+    const k=i;
+    setTimeout(()=>{if(id!==runId)return;const lv=place(k);scr.innerHTML=esc(lv.name)+"<small>Ticket "+(k+1)+"… is another coming?</small>"},at);
+    at+=RM.matches?150:650+i*90;
   }
-  const doneAt=RM.matches?0:(t.n-1)*gap+1050;
-  setTimeout(()=>{
-    if(id!==runId)return;
-    mach.classList.remove("busy");
-    $("scr").innerHTML=esc(t.name)+"<small>"+esc(odds)+" · "+esc(name)+"</small>";
-    if(t.k==="holo"&&!RM.matches)burst(name,odds,t);
-  },doneAt);
+  at+=RM.matches?0:900;
+  setTimeout(()=>{if(id!==runId)return;final();if(t.k==="holo"&&!RM.matches)burst(name,label,t);if(o.onDone)o.onDone()},at);
 }
-function burst(name,odds,t){
+function burst(name,label,t){
   const sky=document.createElement("div");sky.className="sky";document.body.appendChild(sky);
   const m=$("mach").getBoundingClientRect(),x0=m.left+m.width/2-84,y0=m.bottom-40,VW=innerWidth,VH=innerHeight;
   let longest=0;
   for(let i=0;i<40;i++){
-    const el=ticketEl(name,odds,t);sky.appendChild(el);
+    const el=ticketEl(name,label,t);sky.appendChild(el);
     const a=-Math.PI/2+(Math.random()*2-1)*1.25,v=0.45+Math.random()*0.55;
     const px=x0+Math.cos(a)*VW*0.7*v,py=y0+Math.sin(a)*VH*0.85*v;
     const fx=px+(Math.random()*2-1)*160,spin=(Math.random()<.5?-1:1)*(360+Math.random()*900);
     const dur=2400+Math.random()*1400,delay=i*45;longest=Math.max(longest,dur+delay);
     el.animate([
-      {transform:'translate('+x0+'px,'+y0+'px) rotate(0) scale(.6)',opacity:1},
+      {transform:'translate('+x0+'px,'+y0+'px) rotate(0) scale(.6)'},
       {transform:'translate('+px.toFixed(0)+'px,'+py.toFixed(0)+'px) rotate('+(spin*.45).toFixed(0)+'deg) rotateX(180deg) scale(1)',offset:.35},
-      {transform:'translate('+fx.toFixed(0)+'px,'+(VH+120)+'px) rotate('+spin.toFixed(0)+'deg) rotateX(720deg) scale(1)',opacity:1}
+      {transform:'translate('+fx.toFixed(0)+'px,'+(VH+120)+'px) rotate('+spin.toFixed(0)+'deg) rotateX(720deg) scale(1)'}
     ],{duration:dur,delay,easing:"cubic-bezier(.2,.6,.4,1)",fill:"both"});
   }
   setTimeout(()=>sky.remove(),longest+100);
 }
 function resetPrinter(){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Ready<small>Waiting for your answer</small>"}
+function sealedScreen(){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Sealed<small>Waiting for the round to end</small>"}
 
-function renderStubs(){
-  $("stubs").innerHTML=P.map((p,k)=>{
-    const pk=S.picks[k],tt=pk?(pk.out?{k:"",name:"No ticket"}:tierOf(pk.idx>=0?p.a[pk.idx][1]:1,total(p))):null;
-    const cls=k===S.i&&!S.revealed?"now":pk?(tt.k==="gold"||tt.k==="holo"?tt.k:""):"todo";
-    const ans=pk?esc(pk.v):k===S.i?"Your turn":"Locked";
-    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(tt?tt.name:p.q.replace(/^Name an? /,""))+'</span><span class="s">'+(pk?pk.pts:"–")+'</span></div>'}).join("");
-  $("tot").textContent=S.picks.reduce((t,x)=>t+(x?x.pts:0),0);
-}
-
-const LIMIT=25;
-let clockT=0;
 function startClock(){
   if(!S.deadline)S.deadline=Date.now()+LIMIT*1000;
   $("clock").hidden=false;
-  clearInterval(clockT);tickClock();clockT=setInterval(tickClock,100);
+  clearInterval(clockT);clockT=setInterval(tickClock,100);tickClock();
 }
 function stopClock(){clearInterval(clockT);clockT=0;$("clock").hidden=true}
 function tickClock(){
+  if(S.phase!=="play"&&S.phase!=="sealed"){stopClock();return}
   const ms=Math.max(0,S.deadline-Date.now()),sec=Math.ceil(ms/1000);
   $("secs").innerHTML=sec+"<small>s</small>";
   $("fuse").style.transform="scaleX("+(ms/(LIMIT*1000)).toFixed(4)+")";
   $("clock").classList.toggle("low",sec<=5);
-  if(ms<=0)timeUp();
+  const k=1-ms/(LIMIT*1000);
+  $("wcount").textContent=fmt(Math.round(total(P[S.i])*Math.min(1,0.2+0.8*Math.sqrt(k))));
+  if(ms<=0)endRound();
 }
-function timeUp(){
+function seal(v,left){
+  const p=P[S.i],idx=find(p,v);
+  S.picks[S.i]={v,idx,pts:idx>=0?score(p.a[idx][1],total(p)):100,left};
+  S.phase="sealed";
+}
+function endRound(){
   stopClock();
-  const v=$("ans").value.trim();
-  if(v){lock(v,null);S.picks[S.i].auto=true;render();return}
-  S.picks[S.i]={v:"Time's up",idx:-1,pts:0,out:true};S.revealed=true;S.deadline=0;render();
-  runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Time's up<small>No tickets printed</small>";
+  if(S.phase==="play"){
+    const v=$("ans").value.trim();
+    if(v){seal(v,null);S.picks[S.i].auto=true}
+    else S.picks[S.i]={v:"Time's up",idx:-1,pts:0,out:true};
+  }
+  reveal();
 }
-function lock(v,left){
-  const p=P[S.i],tot=total(p),idx=find(p,v);
-  const pts=idx>=0?score(p.a[idx][1],tot):100;
-  S.picks[S.i]={v,idx,pts,left};S.revealed=true;S.deadline=0;render();
-  printTickets(idx>=0?p.a[idx][0]:v,idx>=0?p.a[idx][1]:1,tot);
-  $("res").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"});
+function reveal(){
+  const p=P[S.i],pk=S.picks[S.i];
+  S.phase="reveal";S.deadline=0;render();
+  const finish=()=>{S.phase="done";fresh=true;render();fresh=false;$("res").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"})};
+  if(pk.out){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Time's up<small>No tickets printed</small>";setTimeout(finish,RM.matches?0:900);return}
+  printTickets(shownName(p,pk),cnt(p,pk),total(p),{label:"Round "+(S.i+1),onDone:finish});
 }
+
+function renderStubs(){
+  let sum=0;
+  $("stubs").innerHTML=P.map((p,k)=>{
+    const pk=S.picks[k],cur=k===S.i,shown=pk&&!(cur&&S.phase!=="done");
+    const tt=shown?(pk.out?{k:"",name:"No ticket"}:tierOf(cnt(p,pk),total(p))):null;
+    if(shown)sum+=pk.pts;
+    const cls=cur&&S.phase==="play"?"now":tt?(tt.k==="gold"||tt.k==="holo"?tt.k:""):pk?"":"todo";
+    const ans=pk?esc(pk.v):cur?"Your turn":"Locked";
+    const sub=tt?tt.name:pk?(S.phase==="reveal"?"Printing…":"Sealed"):p.q.replace(/^Name an? /,"");
+    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(sub)+'</span><span class="s">'+(shown?pk.pts:pk?"?":"–")+'</span></div>'}).join("");
+  $("tot").textContent=sum;
+}
+
 $("f").addEventListener("submit",e=>{
   e.preventDefault();
+  if(S.phase!=="play")return;
   const v=$("ans").value.trim();
   if(!v){$("hint").textContent="Type an answer first.";$("hint").className="hint err";return}
-  lock(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)));
+  seal(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)));render();sealedScreen();
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="next"){S.i++;S.revealed=false;S.deadline=0;resetPrinter();render();$("ans").focus()}
-  if(t.id==="again"){S={i:0,picks:[],revealed:false,deadline:0};resetPrinter();render();$("ans").focus()}
-  if(t.dataset.demo){const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];printTickets(p.a[ai][0],p.a[ai][1],total(p));$("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"})}
+  if(t.id==="next"){S.i++;S.phase="play";S.deadline=0;resetPrinter();$("ans").value="";render();$("ans").focus()}
+  if(t.id==="again"){S={i:0,picks:[],phase:"play",deadline:0};resetPrinter();$("ans").value="";render();$("ans").focus()}
+  if(t.id==="skip"&&S.phase==="sealed")S.deadline=Date.now();
+  if(t.dataset.demo){
+    if(S.phase==="reveal")return;
+    const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];
+    printTickets(p.a[ai][0],p.a[ai][1],total(p),{label:"Demo",onDone:()=>{if(S.phase==="sealed")$("scr").innerHTML="Sealed<small>Waiting for the round to end</small>"}});
+    $("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"});
+  }
   if(t.id==="share"){
     const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+(x.out?"Ran out of time":x.v)+" (+"+x.pts+")").join("\n");
     navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
