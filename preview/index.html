@@ -156,6 +156,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}nav .links{margin-left:0}.marquee{box-shadow:0 0 0 6px #2a0a10,0 0 0 8px #c99a5b}}
 
 /* arcade restyle */
+.tries{margin:10px 0 0;font-size:16px;color:var(--soft)}
+.tries[hidden]{display:none}
+.tries s{color:var(--mag);margin-right:8px;text-decoration-thickness:2px}
 .hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:-14px 0 16px;padding:10px 14px;background:#000;box-shadow:inset 0 0 0 3px #3b2a7a;font-family:'Press Start 2P',monospace;font-size:13px;color:var(--soft);line-height:1.4}
 .hud b{font-weight:400;color:var(--bulb);font-size:18px;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hud small{font-size:13px;margin-left:6px;color:#7c70b0}
@@ -336,6 +339,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
           <input id="ans" placeholder="Think deeper than the obvious one…" maxlength="60">
           <button class="btn" type="submit" id="go">Lock it in</button>
         </form>
+        <p class="tries" id="tries" hidden></p>
         <p class="hint" id="hint">You have 25 seconds. Find an answer that is correct, but that almost nobody else gave.</p>
 
         <div class="printer" aria-live="polite">
@@ -378,12 +382,12 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="10" width="48" height="34" rx="4" fill="#1a1200"/><rect x="10" y="16" width="36" height="22" rx="2" fill="#39f0ff"/><circle cx="14" cy="50" r="3" fill="#1a1200"/><circle cx="28" cy="50" r="3" fill="#1a1200"/><circle cx="42" cy="50" r="3" fill="#1a1200"/></svg>
         <h3>Get a prompt</h3>
-        <p>Seven prompts a day from movies, TV, games and music. You get 25 seconds and one answer for each.</p>
+        <p>Seven prompts a day from movies, TV, games and music, with 25 seconds for each. If your answer doesn't register, keep guessing until the clock runs out.</p>
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 14h40v10a6 6 0 0 0 0 8v10H8V32a6 6 0 0 0 0-8z" fill="#2fd3c0"/><path d="M22 14v28" stroke="#062421" stroke-width="2" stroke-dasharray="3 3"/></svg>
         <h3>Dig for a rare answer</h3>
-        <p>Answers are checked against a film and TV database, with small typos forgiven. A wrong answer or no answer scores zero.</p>
+        <p>Answers are checked against a film and TV database, and autocorrect forgives hard spellings. Run out of time without a valid answer and you score zero.</p>
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#1a1200" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#1a1200" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#1a1200" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
@@ -445,20 +449,30 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("en-US");
 const total=p=>p.a.reduce((t,x)=>t+x[1],0);
-function lev(a,b){
-  if(Math.abs(a.length-b.length)>2)return 9;
+function lev(a,b,cap){
+  if(Math.abs(a.length-b.length)>cap)return 99;
   const d=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}
   return d[b.length];
 }
+// sound-alike spelling: ph=f, ck=k, z=s, y=i, drop doubled letters and spaces
+const canon=s=>norm(s).replace(/ph/g,"f").replace(/ck/g,"k").replace(/z/g,"s").replace(/y/g,"i").replace(/ /g,"").replace(/(.)\1+/g,"$1");
 function find(p,v){
   const n=norm(v);if(!n)return {idx:-1};
-  const keys=x=>[x[0]].concat(x[2]?x[2].split("|"):[]).map(norm);
-  const i=p.a.findIndex(x=>keys(x).includes(n));if(i>=0)return {idx:i};
-  const tol=n.length>=8?2:n.length>=5?1:0;if(!tol)return {idx:-1};
-  let best=-1,bd=9;
-  p.a.forEach((x,k)=>{for(const key of keys(x)){const dd=lev(n,key);if(dd<bd){bd=dd;best=k}}});
-  return bd<=tol?{idx:best,fixed:true}:{idx:-1};
+  const keys=x=>[x[0]].concat(x[2]?x[2].split("|"):[]);
+  const i=p.a.findIndex(x=>keys(x).some(k=>norm(k)===n));if(i>=0)return {idx:i};
+  const c=canon(v);if(c.length<3)return {idx:-1};
+  const i2=p.a.findIndex(x=>keys(x).some(k=>canon(k)===c));if(i2>=0)return {idx:i2,fixed:true};
+  const tol=c.length<4?0:c.length<6?1:c.length<9?2:c.length<13?3:4;
+  let best=-1,bd=99;
+  p.a.forEach((x,k)=>{for(const key of keys(x)){const dd=lev(c,canon(key),tol);if(dd<bd||(dd===bd&&best>=0&&x[1]>p.a[best][1])){bd=dd;best=k}}});
+  if(bd<=tol)return {idx:best,fixed:true};
+  if(c.length>=4){
+    const hits=new Set();
+    p.a.forEach((x,k)=>{for(const key of keys(x)){const words=norm(key).split(" ").map(canon);if(words.some(w=>w.length>=4&&(w===c||(c.length>=7&&lev(c,w,1)<=1)))||(c.length>=5&&canon(key).startsWith(c))||(canon(key).length>=5&&c.includes(canon(key))))hits.add(k)}});
+    if(hits.size===1)return {idx:[...hits][0],fixed:true};
+  }
+  return {idx:-1};
 }
 const TIERS=[
  {k:"hit",name:"Blockbuster",min:0,pts:10,n:1,em:"⬜",odd:"More than 1 in 10"},
@@ -518,10 +532,11 @@ function render(){
   $("ans").disabled=$("go").disabled=ph!=="play";
   if(ph!=="play")$("ans").value=pick&&!pick.out?pick.v:"";
   const h=$("hint");h.className="hint";
-  h.textContent=ph==="play"?"25 seconds, one answer. Find one that's correct but that almost nobody else gave."
+  h.textContent=ph==="play"?((S.tries||[]).length?"Didn't register. Try another answer before the clock runs out.":"25 seconds. Find an answer that's correct but that almost nobody else gave. If it doesn't register, guess again.")
     :ph==="reveal"?(pick.out?"Time's up.":pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick.left!=null?" with "+pick.left+"s to spare":"")+". Checking…")
     :pick.out?"Out of time. That prompt scores 0.":pick.bad?"No match. That prompt scores 0.":"Round complete. Your points have been added to your score.";
   if(ph==="play")startClock();else stopClock();
+  showTries();
   $("res").classList.toggle("on",ph==="done");
   if(ph==="done")renderResult(p,tot,pick);
   renderSide();
@@ -540,14 +555,14 @@ function renderResult(p,tot,pick){
   const t=tierFor(p,pick);
   if(pick.out){
     $("odds").textContent="Time's up";
-    $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>0 points, no tickets.</b>";
+    $("vtext").innerHTML=(pick.tries&&pick.tries.length?"None of your "+pick.tries.length+" guess"+(pick.tries.length>1?"es":"")+" registered before the clock hit zero. ":"The clock hit zero before you locked anything in. ")+"<b>0 points, no tickets.</b>";
   }else if(pick.bad){
     $("odds").textContent="No match";
     $("vtext").innerHTML="<b>"+esc(pick.v)+"</b> isn't in the database for this prompt, so it scores 0. Check the spelling, or that it really fits. <span class=\"note\">This preview only knows its sample answers.</span>";
   }else{
     const c=p.a[pick.idx][1];
     countUp(Math.round(tot/c));
-    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far."+(pick.fixed?" <span class=\"note\">Spelling fixed from “"+esc(pick.v)+"”.</span>":"");
+    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far."+(pick.fixed?" <span class=\"note\">Autocorrected from “"+esc(pick.v)+"”.</span>":"");
   }
   $("pts").innerHTML="+"+t.pts+"<small>points · +"+money(t.pts)+"</small>";
   $("tier").textContent=t.name;
@@ -639,14 +654,32 @@ function tickClock(){
   $("clock").classList.toggle("low",sec<=5);
   if(ms<=0)endRound();
 }
-function seal(v,left){const r=find(cur(),v);S.picks[S.i]={v,idx:r.idx,left,fixed:!!r.fixed,bad:r.idx<0}}
-function lockNow(v){seal(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)));reveal()}
+function seal(v,left,r){S.picks[S.i]={v,idx:r.idx,left,fixed:!!r.fixed,tries:(S.tries||[]).slice()}}
+function lockNow(v){
+  const r=find(cur(),v);
+  if(r.idx<0){miss(v);return}
+  seal(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)),r);reveal();
+}
+function miss(v){
+  S.tries=(S.tries||[]).concat(v);
+  const h=$("hint");h.className="hint err";h.textContent="“"+v+"” didn't register. Keep going, the clock is still running.";
+  showTries();
+  const a=$("ans");a.select();
+  if(!RM.matches)a.animate([{transform:"translateX(0)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"translateX(-6px)"},{transform:"translateX(0)"}],{duration:320,easing:"steps(5)"});
+  $("scr").innerHTML="Try again<small>"+S.tries.length+" miss"+(S.tries.length>1?"es":"")+" so far</small>";
+}
+function showTries(){
+  const t=S.tries||[];
+  $("tries").hidden=!t.length||S.phase!=="play";
+  $("tries").innerHTML="Didn't register: "+t.map(x=>'<s>'+esc(x)+'</s>').join(" ");
+}
 function endRound(){
   stopClock();
   if(S.phase!=="play")return;
   const v=$("ans").value.trim();
-  if(v){seal(v,null);S.picks[S.i].auto=true}
-  else S.picks[S.i]={v:"Time's up",idx:-1,out:true};
+  const r=v?find(cur(),v):{idx:-1};
+  if(r.idx>=0){seal(v,null,r);S.picks[S.i].auto=true}
+  else S.picks[S.i]={v:"Time's up",idx:-1,out:true,tries:(S.tries||[]).concat(v?[v]:[])};
   reveal();
 }
 function reveal(){
@@ -721,7 +754,7 @@ function newGame(mode){
   preT.forEach(clearTimeout);preT=[];clearTimeout(sumT);closeSum();
   let order=DAILY.slice();
   if(mode==="practice"){order=P.map((_,k)=>k);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}order=order.slice(0,N)}
-  S={mode,order,i:0,picks:[],phase:"play",deadline:0};
+  S={mode,order,i:0,picks:[],phase:"play",deadline:0,tries:[]};
   $("pre").hidden=true;setScreen("Ready","Waiting for your answer");$("ans").value="";render();
   $("play").scrollIntoView({behavior:RM.matches?"auto":"smooth"});$("ans").focus({preventScroll:true});
 }
@@ -737,7 +770,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sum").hidden)cl
 document.addEventListener("click",e=>{
   if(e.target.id==="sum"){closeSum();return}
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="next"){preT.forEach(clearTimeout);$("pre").hidden=true;S.i++;S.phase="play";S.deadline=0;setScreen("Ready","Waiting for your answer");$("ans").value="";render();$("ans").focus()}
+  if(t.id==="next"){preT.forEach(clearTimeout);$("pre").hidden=true;S.i++;S.phase="play";S.deadline=0;S.tries=[];setScreen("Ready","Waiting for your answer");$("ans").value="";render();$("ans").focus()}
   if(t.id==="seesum")openSum();
   if(t.id==="closeSum")closeSum();
   if(t.id==="practice")newGame("practice");
