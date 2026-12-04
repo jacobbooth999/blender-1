@@ -82,6 +82,44 @@ aside h2{font-family:Bungee,sans-serif;font-weight:400;font-size:20px;margin:0 0
 .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
 .total b{font-family:Bungee,sans-serif;font-size:30px;font-weight:400}
 .sample{font-size:13px;color:var(--soft);margin-top:14px}
+.printer{position:relative;margin:26px auto 0;max-width:520px}
+.mach{position:relative;z-index:3;margin:0 auto;width:min(300px,86%);height:104px;border-radius:16px 16px 8px 8px;background:linear-gradient(#5a5262,#2b2731);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 0 rgba(0,0,0,.35),0 10px 0 #1a171d;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:0 16px 18px}
+.mach::after{content:"";position:absolute;left:12%;right:12%;bottom:8px;height:7px;background:#050406;border-radius:4px;box-shadow:0 1px 0 rgba(255,255,255,.15)}
+.led{width:14px;height:14px;border-radius:50%;background:#3a1a1f;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4)}
+.mach.busy .led{background:#ff4d5e;box-shadow:0 0 10px #ff4d5e;animation:blink .3s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+.screen{background:#0d1a17;border-radius:6px;padding:7px 10px;font-family:Bungee,sans-serif;font-size:14px;line-height:1.25;color:var(--teal);box-shadow:inset 0 0 0 2px #050406;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.screen small{display:block;font-family:Figtree;font-size:13px;color:#8fd9cf;overflow:hidden;text-overflow:ellipsis}
+.tray{position:relative;z-index:1;height:210px;margin-top:-60px;overflow:visible}
+.tray::after{content:"";position:absolute;left:8%;right:8%;bottom:6px;height:14px;border-radius:50%;background:rgba(0,0,0,.35)}
+.tk{position:absolute;left:50%;top:0;width:168px;height:66px;margin-left:-84px;display:grid;grid-template-columns:30px minmax(0,1fr);background:var(--stub);color:var(--stubink);border-radius:5px;box-shadow:0 2px 0 rgba(0,0,0,.25);-webkit-mask:radial-gradient(circle 6px at 30px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 6px at 30px 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 6px at 30px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 6px at 30px 100%,#0000 98%,#000) bottom/100% 51% no-repeat;will-change:transform}
+.tk .side{writing-mode:vertical-rl;transform:rotate(180deg);font-family:Bungee,sans-serif;font-size:13px;text-align:center;border-left:2px dashed rgba(58,7,16,.35);line-height:30px}
+.tk .body{padding:6px 10px;display:grid;align-content:center;line-height:1.2}
+.tk b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk span{font-size:13px;opacity:.8;white-space:nowrap}
+.tk.gold{background:linear-gradient(115deg,#b8860b,#ffe27a 35%,#fff6c9 48%,#e2b23a 62%,#9c6a06);color:#3b2600}
+.tk.holo{background:linear-gradient(115deg,#ff8ad8,#8ab4ff 25%,#7dffe0 50%,#fff58a 75%,#ff8ad8);color:#1f1036}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.sky .tk{left:0;top:0;margin:0}
+.tierlbl{font-size:14px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.demo{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15)}
+.demo h3{margin:0 0 10px;font-size:16px}
+.demo .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--teal)}
+.chip.g{border-color:#e2b23a}
+.chip.h{border-color:#8ab4ff}
+.stub.gold{background:linear-gradient(115deg,#d9a520,#ffe27a 45%,#e2b23a);color:#3b2600}
+.stub.holo{background:linear-gradient(115deg,#ff8ad8,#8ab4ff 35%,#7dffe0 65%,#fff58a);color:#1f1036}
+.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:30px}
+.tier{background:#fff;border:2px solid var(--stubink);border-radius:12px;padding:14px}
+.tier b{display:block;font-size:16px}
+.tier .odd{font-size:14px;opacity:.75}
+.mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px;min-height:20px}
+.mini i{width:18px;height:10px;border-radius:2px;background:var(--stub);border:1px solid rgba(58,7,16,.4)}
+.mini.g i{background:linear-gradient(115deg,#d9a520,#fff1a8,#d9a520)}
+.mini.h i{background:linear-gradient(115deg,#ff8ad8,#8ab4ff,#7dffe0)}
+@media(max-width:900px){.tiers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 .how{background:var(--stub);color:var(--stubink)}
 .how h2,.lead h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(26px,3.6vw,38px);line-height:1.08;margin:0 0 20px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -124,9 +162,14 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
         </form>
         <p class="hint" id="hint">Your goal: an answer that is correct, but that almost nobody else gave.</p>
 
+        <div class="printer" aria-live="polite">
+          <div class="mach" id="mach"><span class="led"></span><div class="screen" id="scr">Ready<small>Waiting for your answer</small></div></div>
+          <div class="tray" id="tray"></div>
+        </div>
+
         <div class="result" id="res">
           <div class="verdict">
-            <div class="big" id="odds">1 in 43</div>
+            <div><div class="tierlbl" id="tier"></div><div class="big" id="odds">1 in 43</div></div>
             <div class="vtext" id="vtext"></div>
             <div class="pts" id="pts"></div>
           </div>
@@ -143,7 +186,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
       <h2>Your tickets</h2>
       <div class="stubs" id="stubs"></div>
       <div class="total"><span>Tonight's score</span><b id="tot">0</b></div>
-      <p class="sample">Preview with sample answers and player counts.</p>
+      <div class="demo">
+        <h3>Try every print-out</h3>
+        <div class="chips" id="chips"></div>
+      </div>
+      <p class="sample">Preview with sample answers and player counts. The demo buttons don't change your score.</p>
     </aside>
   </div>
 </section>
@@ -165,9 +212,10 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#3a0710" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#3a0710" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#3a0710" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
         <h3>See where you landed</h3>
-        <p>Once you lock in, the tally shows every answer. The fewer people who matched you, the more you score. Only one? 100 points.</p>
+        <p>Once you lock in, the tally shows every answer. The rarer your answer, the more tickets the machine prints. Nobody else? They fly out.</p>
       </div>
     </div>
+    <div class="tiers" id="tiers"></div>
     <div class="cats"><span>Pixar &amp; animation</span><span>Sitcom casts</span><span>Best Picture winners</span><span>Video games</span><span>Fantasy TV</span><span>Horror villains</span><span>90s blockbusters</span><span>Anime</span><span>Movie soundtracks</span></div>
   </div>
 </section>
@@ -197,7 +245,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
 {
 const P=[
  {cat:"Movies",q:"Name a Pixar feature film",a:[["Toy Story",14210],["Finding Nemo",9880],["Up",6940],["Monsters, Inc.",5120],["Cars",3870],["Inside Out",3410],["Coco",2950],["WALL-E",2700,"wall e"],["The Incredibles",2330,"incredibles"],["Ratatouille",1990],["Brave",1120],["Toy Story 3",980],["Inside Out 2",880],["Soul",760],["A Bug's Life",690,"bugs life"],["Luca",610],["Turning Red",520],["Finding Dory",450],["Toy Story 2",410],["Onward",402],["Elemental",330],["Incredibles 2",300],["Monsters University",280],["Toy Story 4",260],["The Good Dinosaur",214,"good dinosaur"],["Cars 2",160],["Lightyear",95],["Cars 3",70],["Elio",41]]},
- {cat:"TV",q:"Name a character from The Office (US)",a:[["Michael Scott",18040,"michael"],["Dwight Schrute",12110,"dwight"],["Jim Halpert",8020,"jim"],["Pam Beesly",5130,"pam|pam halpert"],["Kevin Malone",3080,"kevin"],["Creed Bratton",2510,"creed"],["Stanley Hudson",1810,"stanley"],["Angela Martin",1620,"angela"],["Andy Bernard",1500,"andy"],["Toby Flenderson",1210,"toby"],["Oscar Martinez",1100,"oscar"],["Ryan Howard",900,"ryan"],["Kelly Kapoor",800,"kelly"],["Meredith Palmer",700,"meredith"],["Darryl Philbin",650,"darryl"],["Phyllis Vance",600,"phyllis"],["Erin Hannon",500,"erin"],["Jan Levinson",420,"jan"],["Holly Flax",300,"holly"],["Gabe Lewis",180,"gabe"],["Bob Vance",160,"bob vance vance refrigeration"],["Roy Anderson",150,"roy"],["Mose Schrute",140,"mose"],["Robert California",120],["David Wallace",110],["Nellie Bertram",90,"nellie"],["Todd Packer",85],["Karen Filippelli",70,"karen"],["Pete Miller",45,"pete"],["Clark Green",40,"clark"],["Deangelo Vickers",35,"deangelo"],["Nate Nickerson",30,"nate"],["Hank Tate",22,"hank"]]},
+ {cat:"TV",q:"Name a character from The Office (US)",a:[["Michael Scott",18040,"michael"],["Dwight Schrute",12110,"dwight"],["Jim Halpert",8020,"jim"],["Pam Beesly",5130,"pam|pam halpert"],["Kevin Malone",3080,"kevin"],["Creed Bratton",2510,"creed"],["Stanley Hudson",1810,"stanley"],["Angela Martin",1620,"angela"],["Andy Bernard",1500,"andy"],["Toby Flenderson",1210,"toby"],["Oscar Martinez",1100,"oscar"],["Ryan Howard",900,"ryan"],["Kelly Kapoor",800,"kelly"],["Meredith Palmer",700,"meredith"],["Darryl Philbin",650,"darryl"],["Phyllis Vance",600,"phyllis"],["Erin Hannon",500,"erin"],["Jan Levinson",420,"jan"],["Holly Flax",300,"holly"],["Gabe Lewis",180,"gabe"],["Bob Vance",160,"bob vance vance refrigeration"],["Roy Anderson",150,"roy"],["Mose Schrute",140,"mose"],["Robert California",120],["David Wallace",110],["Nellie Bertram",90,"nellie"],["Todd Packer",85],["Karen Filippelli",70,"karen"],["Pete Miller",45,"pete"],["Clark Green",40,"clark"],["Deangelo Vickers",35,"deangelo"],["Nate Nickerson",30,"nate"],["Hank Tate",22,"hank"],["Hidetoshi Hasagawa",4,"hidetoshi"]]},
  {cat:"TV",q:"Name a TV series with a dragon in it",a:[["Game of Thrones",21300,"got"],["House of the Dragon",9020,"hotd"],["Avatar: The Last Airbender",3100,"avatar|atla|avatar the last airbender"],["Dragon Ball Z",2540,"dbz|dragon ball"],["The Witcher",2010,"witcher"],["Pokémon",1600,"pokemon"],["Dragon Tales",1200],["Merlin",900],["Dragons: Riders of Berk",800,"riders of berk|dragons"],["The Dragon Prince",700,"dragon prince"],["The Legend of Korra",600,"korra|legend of korra"],["American Dragon: Jake Long",450,"american dragon|jake long"],["Wings of Fire",300],["Once Upon a Time",250],["Miss Kobayashi's Dragon Maid",180,"dragon maid"],["Puff the Magic Dragon",60]]},
  {cat:"Games",q:"Name a video game with a number in its title",a:[["Grand Theft Auto V",15100,"gta 5|gta v|grand theft auto 5"],["Red Dead Redemption 2",7020,"rdr2|red dead 2"],["Final Fantasy VII",6010,"final fantasy 7|ff7"],["Half-Life 2",4030,"half life 2"],["Resident Evil 4",3610,"re4"],["Portal 2",3500],["Super Mario 64",3020,"mario 64"],["Left 4 Dead",2800,"left 4 dead 2|l4d"],["Fallout 4",2210],["Call of Duty: Black Ops 2",2000,"black ops 2"],["Persona 5",1900],["Dark Souls 3",1500,"dark souls iii"],["Mass Effect 2",1100],["Kingdom Hearts II",900,"kingdom hearts 2"],["Tetris 99",210],["Doom 64",120],["Zero Escape: 999",35,"999|nine hours nine persons nine doors"]]},
  {cat:"Movies",q:"Name a Best Picture winner",a:[["Titanic",12040],["The Godfather",8010,"godfather"],["Oppenheimer",6020],["Parasite",5050],["Forrest Gump",4500],["Gladiator",3010],["The Return of the King",2600,"return of the king|lord of the rings|lotr"],["Everything Everywhere All at Once",2200,"everything everywhere"],["Schindler's List",2000,"schindlers list"],["Casablanca",1800],["Moonlight",1200],["Braveheart",1100],["Slumdog Millionaire",1000],["Rocky",950],["No Country for Old Men",800],["The Shape of Water",700,"shape of water"],["CODA",600],["Birdman",520],["Green Book",500],["Spotlight",450],["Anora",420],["Rain Man",400],["The Artist",380],["Chicago",350],["Annie Hall",300],["Wings",60],["Marty",30],["Tom Jones",25],["Cavalcade",12]]}
@@ -208,6 +256,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const fmt=n=>n.toLocaleString("en-US");
 const total=p=>p.a.reduce((t,x)=>t+x[1],0);
 function find(p,v){const n=norm(v);if(!n)return -1;return p.a.findIndex(x=>norm(x[0])===n||(x[2]||"").split("|").some(al=>norm(al)===n))}
+const TIERS=[
+ {k:"hit",name:"Box-office hit",min:0,n:1,odd:"More than 1 in 10"},
+ {k:"cult",name:"Cult classic",min:10,n:2,odd:"1 in 10 to 100"},
+ {k:"deep",name:"Deep cut",min:100,n:4,odd:"1 in 100 to 1,000"},
+ {k:"gold",name:"Golden reel",min:1000,n:6,odd:"1 in 1,000 to 10,000"},
+ {k:"holo",name:"Only you",min:10000,n:8,odd:"Rarer than 1 in 10,000, or nobody else"}];
+function tierOf(c,tot){const o=c<=1?Infinity:tot/c;let t=TIERS[0];for(const x of TIERS)if(o>=x.min)t=x;return t}
 function score(count,tot){if(count<=1)return 100;return Math.max(1,Math.round(100*(1-Math.log(count)/Math.log(tot))))}
 
 const $=id=>document.getElementById(id);
@@ -219,6 +274,7 @@ function start(saved){
   if(!saved||!saved.picks){S.picks[0].pts=score(c0,t0);S.picks[0].odds=Math.round(t0/c0)}
   window.claude?.hot?.snapshot?.(()=>S);
   render();
+  if(S.revealed){const p=P[S.i],pk=S.picks[S.i];printTickets(pk.v,pk.idx>=0?p.a[pk.idx][1]:1,total(p))}
 }
 
 function render(){
@@ -248,6 +304,7 @@ function renderResult(p,tot,pick){
     $("vtext").innerHTML="Nobody else said <b>"+esc(pick.v)+"</b>. On the live site this is checked against the database first; here it counts as a perfect deep cut.";
   }
   $("pts").innerHTML="+"+pick.pts+"<small>points</small>";
+  $("tier").textContent=tierOf(pick.idx>=0?p.a[pick.idx][1]:1,tot).name;
   const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i style="width:'+Math.max(1.5,x.c/max*100).toFixed(1)+'%"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+fmt(x.c)+'</span></div>';
   let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
   if(mine>=6){h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true)}
@@ -259,11 +316,63 @@ function renderResult(p,tot,pick){
   $("acts").innerHTML=last?'<button class="btn" id="share" type="button">Copy my results</button><button class="btn ghost" id="again" type="button">Play again</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
 }
 
+const RM=matchMedia("(prefers-reduced-motion:reduce)");
+let runId=0;
+function ticketEl(name,odds,t){
+  const d=document.createElement("div");
+  d.className="tk"+(t.k==="gold"?" gold":t.k==="holo"?" holo":"");
+  d.innerHTML='<span class="side">Admit 1</span><span class="body"><b>'+esc(name)+'</b><span>'+esc(odds)+'</span></span>';
+  return d;
+}
+function printTickets(name,c,tot){
+  const id=++runId,t=tierOf(c,tot),tray=$("tray"),mach=$("mach");
+  const odds=c<=1?"1 of 1":"1 in "+fmt(Math.round(tot/c));
+  tray.innerHTML="";
+  $("scr").innerHTML=esc(t.name)+"<small>Printing "+t.n+" ticket"+(t.n>1?"s":"")+"…</small>";
+  mach.classList.add("busy");
+  const W=tray.clientWidth,span=Math.max(0,W/2-100),gap=t.k==="holo"?220:t.n>2?380:520;
+  let seed=(name.length*7919+c)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<t.n;i++){
+    const el=ticketEl(name,odds,t);tray.appendChild(el);
+    const dx=(rnd()*2-1)*span*(t.n>1?1:0),py=130-i*4,r=(rnd()*2-1)*(t.n>1?14:4);
+    const end='translate('+dx.toFixed(0)+'px,'+py+'px) rotate('+r.toFixed(1)+'deg)';
+    if(RM.matches){el.style.transform=end;continue}
+    el.animate([{transform:"translate(0,-40px)"},{transform:"translate(0,34px)",offset:.45},{transform:"translate(0,40px)",offset:.62},{transform:end}],{duration:1050,delay:i*gap,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"});
+  }
+  const doneAt=RM.matches?0:(t.n-1)*gap+1050;
+  setTimeout(()=>{
+    if(id!==runId)return;
+    mach.classList.remove("busy");
+    $("scr").innerHTML=esc(t.name)+"<small>"+esc(odds)+" · "+esc(name)+"</small>";
+    if(t.k==="holo"&&!RM.matches)burst(name,odds,t);
+  },doneAt);
+}
+function burst(name,odds,t){
+  const sky=document.createElement("div");sky.className="sky";document.body.appendChild(sky);
+  const m=$("mach").getBoundingClientRect(),x0=m.left+m.width/2-84,y0=m.bottom-40,VW=innerWidth,VH=innerHeight;
+  let longest=0;
+  for(let i=0;i<40;i++){
+    const el=ticketEl(name,odds,t);sky.appendChild(el);
+    const a=-Math.PI/2+(Math.random()*2-1)*1.25,v=0.45+Math.random()*0.55;
+    const px=x0+Math.cos(a)*VW*0.7*v,py=y0+Math.sin(a)*VH*0.85*v;
+    const fx=px+(Math.random()*2-1)*160,spin=(Math.random()<.5?-1:1)*(360+Math.random()*900);
+    const dur=2400+Math.random()*1400,delay=i*45;longest=Math.max(longest,dur+delay);
+    el.animate([
+      {transform:'translate('+x0+'px,'+y0+'px) rotate(0) scale(.6)',opacity:1},
+      {transform:'translate('+px.toFixed(0)+'px,'+py.toFixed(0)+'px) rotate('+(spin*.45).toFixed(0)+'deg) rotateX(180deg) scale(1)',offset:.35},
+      {transform:'translate('+fx.toFixed(0)+'px,'+(VH+120)+'px) rotate('+spin.toFixed(0)+'deg) rotateX(720deg) scale(1)',opacity:1}
+    ],{duration:dur,delay,easing:"cubic-bezier(.2,.6,.4,1)",fill:"both"});
+  }
+  setTimeout(()=>sky.remove(),longest+100);
+}
+function resetPrinter(){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Ready<small>Waiting for your answer</small>"}
+
 function renderStubs(){
   $("stubs").innerHTML=P.map((p,k)=>{
-    const pk=S.picks[k],cls=k===S.i&&!S.revealed?"now":pk?"":"todo";
+    const pk=S.picks[k],tt=pk?tierOf(pk.idx>=0?p.a[pk.idx][1]:1,total(p)):null;
+    const cls=k===S.i&&!S.revealed?"now":pk?(tt.k==="gold"||tt.k==="holo"?tt.k:""):"todo";
     const ans=pk?esc(pk.v):k===S.i?"Your turn":"Locked";
-    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(p.q.replace(/^Name an? /,""))+'</span><span class="s">'+(pk?pk.pts:"–")+'</span></div>'}).join("");
+    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(tt?tt.name:p.q.replace(/^Name an? /,""))+'</span><span class="s">'+(pk?pk.pts:"–")+'</span></div>'}).join("");
   $("tot").textContent=S.picks.reduce((t,x)=>t+(x?x.pts:0),0);
 }
 
@@ -274,17 +383,22 @@ $("f").addEventListener("submit",e=>{
   const p=P[S.i],tot=total(p),idx=find(p,v);
   const pts=idx>=0?score(p.a[idx][1],tot):100;
   S.picks[S.i]={v,idx,pts};S.revealed=true;render();
+  printTickets(idx>=0?p.a[idx][0]:v,idx>=0?p.a[idx][1]:1,tot);
   $("res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
 });
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="next"){S.i++;S.revealed=false;render();$("ans").focus()}
-  if(t.id==="again"){S={i:0,picks:[],revealed:false};render();$("ans").focus()}
+  if(t.id==="next"){S.i++;S.revealed=false;resetPrinter();render();$("ans").focus()}
+  if(t.id==="again"){S={i:0,picks:[],revealed:false};resetPrinter();render();$("ans").focus()}
+  if(t.dataset.demo){const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];printTickets(p.a[ai][0],p.a[ai][1],total(p));$("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"})}
   if(t.id==="share"){
     const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+x.v+" (+"+x.pts+")").join("\n");
     navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
   }
 });
+const DEMO=[[0,"Toy Story","",""],[0,"Coco","",""],[0,"The Good Dinosaur","",""],[1,"Hank Tate","g",""],[1,"Hidetoshi Hasagawa","h",""]];
+$("chips").innerHTML=DEMO.map(d=>{const p=P[d[0]],ai=p.a.findIndex(x=>x[0]===d[1]),c=p.a[ai][1];return '<button type="button" class="chip '+d[2]+'" data-demo="'+d[0]+','+ai+'">'+esc(tierOf(c,total(p)).name)+'</button>'}).join("");
+$("tiers").innerHTML=TIERS.map(t=>'<div class="tier"><b>'+t.name+'</b><span class="odd">'+t.odd+'</span><div class="mini '+(t.k==="gold"?"g":t.k==="holo"?"h":"")+'">'+'<i></i>'.repeat(t.n)+(t.k==="holo"?' <span style="font-size:13px;font-weight:700">+ they fly</span>':'')+'</div></div>').join("");
 $("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r">'+r[2]+'</td></tr>').join("");
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
