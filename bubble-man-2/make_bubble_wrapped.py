@@ -40,8 +40,8 @@ poly = [(250,731),(232,695),(170,680),(145,655),(137,600),(145,540),(165,490),(1
 m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon([P(x, y) for x, y in poly], fill=255)
 sil = np.array(m).astype(np.float32) / 255
 # puffy hood: grow outward ~45px with lumpy edge
-grow = blurf(sil, 22)
-hood = grow > 0.18 + 0.06 * fbm((4, 4), 21, 2)
+grow = blurf(sil, 14)
+hood = grow > 0.20 + 0.05 * fbm((4, 4), 21, 2)
 hoodf = blurf(hood.astype(np.float32), 1.2)
 # face opening (soft, slightly irregular)
 fcx, fcy = P(366, 213); frx, fry = L(73), L(86)
@@ -70,37 +70,45 @@ def band(a, b, wid):
     dist = ((xx - x0) * dyl - (yy - y0) * dxl) / n + (fbm((3, 3), 91, 2) - 0.5) * L(5)
     core = 1 - smooth(0.75, 1.0, np.abs(dist) / L(wid))
     return core, along, dist / L(wid)
-bands = np.zeros((H, W), np.float32); bdetail = bands.copy(); bstreak = bands.copy()
+bands = np.zeros((H, W), np.float32); bdetail = bands.copy(); bstreak = bands.copy(); bround = bands.copy(); bshadow = bands.copy()
 for a, b, wd in [((150, 395), (560, 615), 21), ((560, 395), (150, 615), 21), ((130, 560), (470, 745), 21), ((550, 560), (250, 745), 21)]:
     core, along, dn = band(a, b, wd)
     bands = np.maximum(bands, core)
+    bround = np.maximum(bround, core * np.sqrt(np.clip(1 - dn ** 2, 0, 1)))
+    shd = 1 - smooth(0.6, 1.4, np.abs(dn - 0.9) )
+    bshadow = np.maximum(bshadow, shd * (1 - core))
     # compressed, twisted film: stretched texture along the strip + long shiny streaks
-    tw2 = sample(along * 0.45, dn * L(wd) * 1.6, 0.0)
+    tw2 = sample(along * 0.7, dn * L(wd) * 2.2, 0.0) * 1.3
     bdetail = np.where(core > bdetail * 0 + 0.01, np.maximum(bdetail, tw2 * core), bdetail)
     st = np.sin(dn * 5.0 + along / L(40) * 1.3 + 0.6 * fbm((3, 6), 99, 2))
     bstreak = np.maximum(bstreak, core * np.clip(st, 0, 1) ** 6)
     bstreak = np.maximum(bstreak, core * np.exp(-((np.abs(dn) - 0.9) / 0.08) ** 2))
 bm = np.clip(blurf(sil, 6) * 1.3, 0, 1) * (1 - opening) * smooth(P(0, 330)[1], P(0, 360)[1], yy)
-bands *= bm; bdetail *= bm; bstreak *= bm
+bands *= bm; bdetail *= bm; bstreak *= bm; bround *= bm; bshadow *= bm
 
 # ---------- composite ----------
 src = np.array(fg).astype(np.float32)
 # how milky the film is: thicker at the edges of the hood (more layers, grazing view)
 edge_dist = blurf(hood.astype(np.float32), 14)
-thick = 0.18 + 0.06 * layer + 0.28 * (1 - smooth(0.5, 0.95, edge_dist))
+body_in = blurf(sil, 40)
+thick = 0.10 + 0.05 * layer + 0.22 * (1 - smooth(0.55, 0.98, body_in)) + 0.25 * (1 - smooth(0.5, 0.95, edge_dist))
 rim = np.exp(-((fr - 1.03) / 0.06) ** 2) * hoodf                   # rolled edge around the face
-thick = thick + 0.30 * rim + 0.25 * bands
+thick = thick + 0.30 * rim + 0.18 * bands
 thick = np.clip(thick, 0, 0.75) * np.maximum(wrapf, bands)
 film = np.array([236, 238, 242], np.float32)
 out = src * (1 - thick[..., None]) + film * thick[..., None]
 # the real bubble detail: bright highlights + darker refractive rims
 det = (detail * (1 - bands) + bdetail * 1.3) * np.maximum(wrapf, bands)
 hi = np.clip(det, 0, None); lo = np.clip(-det, 0, None)
-out = out + (255 - out) * np.clip(hi * 0.24, 0, 0.9)[..., None]
+out = out + (255 - out) * np.clip(hi * 0.18 + np.clip(hi - 1.6, 0, None) ** 1.5 * 0.35, 0, 0.95)[..., None]
 out = out * (1 - np.clip(lo * 0.06, 0, 0.25))[..., None]
 rimL = (1 - smooth(0.35, 0.85, edge_dist)) * hoodf * (0.35 + 0.65 * np.clip((P(366, 0)[0] - xx) / L(220), 0, 1))
 sheen = np.exp(-(((xx - P(250, 0)[0]) + 0.35 * (yy - P(0, 450)[1])) / L(22)) ** 2) * wrapf * 0.22 * smooth(P(0,330)[1], P(0,400)[1], yy)
 out = out + (255 - out) * np.clip(bstreak * 0.55 + rim * 0.25 + rimL * 0.45 + sheen, 0, 1)[..., None]
+# strips: darker at their sides, bright core, and a soft shadow on the wrap below them
+out = out * (1 - (0.22 * bands * (1 - bround)))[..., None]
+out = out + (255 - out) * (0.20 * bround ** 3)[..., None]
+out = out * (1 - 0.16 * blurf(np.clip(bshadow, 0, 1), 3))[..., None]
 # soft shadow the hood casts onto the face just inside the opening
 shad = smooth(0.70, 0.95, fr) * opening * blurf(hood.astype(np.float32), 8)
 out = out * (1 - 0.22 * shad)[..., None]
@@ -109,6 +117,8 @@ hb = blurf(hood.astype(np.float32), 20); sh_ = np.zeros_like(hb); oy_, ox_ = int
 outside = (1 - hoodf) * sh_
 out = out * (1 - 0.18 * outside)[..., None]
 
+fe = np.clip(1 - np.abs(hoodf - 0.5) * 2, 0, 1) ** 2 * (1 - opening)
+out = out + (255 - out) * (fe * 0.45)[..., None]
 res = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((W0, H0), Image.LANCZOS)
 a = np.array(res).astype(np.float32)
 wf = np.array(Image.fromarray((np.maximum(wrapf, bands) * 255).astype(np.uint8)).resize((W0, H0), Image.BILINEAR)).astype(np.float32)[..., None] / 255
