@@ -125,7 +125,7 @@ aside h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:20px;m
 .chip.h{border-color:#8ab4ff}
 .stub.gold{background:linear-gradient(115deg,#d9a520,#ffe27a 45%,#e2b23a);color:#3b2600}
 .stub.holo{background:linear-gradient(115deg,#ff8ad8,#8ab4ff 35%,#7dffe0 65%,#fff58a);color:#1f1036}
-.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:30px}
+.tiers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:30px}
 .tier{background:#fff;border:2px solid var(--stubink);border-radius:12px;padding:14px}
 .tier b{display:block;font-size:16px}
 .tier .odd{font-size:14px;opacity:.75}
@@ -156,6 +156,50 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;p
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}nav .links{margin-left:0}.marquee{box-shadow:0 0 0 6px #2a0a10,0 0 0 8px #c99a5b}}
 
 /* arcade restyle */
+.depthbox{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
+.depthbox b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:20px;color:var(--teal);text-shadow:2px 2px 0 var(--mag);white-space:nowrap}
+.depthbox span{color:var(--bulb);font-size:17px}
+.vault{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;height:200px;margin:14px 0 22px}
+.shaft{position:relative;background:repeating-linear-gradient(#1d1240 0 10px,#130a2b 10px 20px);box-shadow:inset 0 0 0 3px #3b2a7a}
+.shaft i{position:absolute;left:3px;right:3px;top:0;height:0;background:linear-gradient(var(--teal),var(--mag));transition:height 1.2s steps(14)}
+.shaft b{position:absolute;left:-6px;right:-6px;top:0;height:10px;margin-top:-5px;background:var(--bulb);box-shadow:0 0 10px var(--bulb);transition:top 1.2s steps(14)}
+.marks{position:relative}
+.marks span{position:absolute;left:0;right:0;transform:translateY(-50%);font-size:15px;line-height:1.1;color:#7c70b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marks span em{font-style:normal;color:#5a4f8a;font-size:14px}
+.marks span.on{color:var(--ink)}
+.marks span.on em{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.shaft i,.shaft b{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center;font-size:14px;color:var(--soft);line-height:1.2}
+.stats b{display:block;font-family:'Press Start 2P',monospace;font-weight:400;font-size:14px;color:var(--ink);margin-bottom:6px}
+.stub.miss{opacity:.8}
+.stub.miss .s{color:#8b80c0}
+.note{color:var(--soft)}
+.tier .tp{display:block;font-family:'Press Start 2P',monospace;font-size:13px;margin-top:8px}
+.tier.miss{background:#1a1200;color:var(--bulb)}
+.fly{font-size:14px;font-weight:700}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,2,12,.8);overflow-y:auto}
+.modal[hidden]{display:none}
+.mbox{width:min(560px,100%);background:var(--bg);padding:clamp(20px,4vw,32px);box-shadow:0 0 0 4px var(--teal),0 0 0 8px #000,0 0 50px rgba(57,240,255,.35)}
+.mbox h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(15px,2.6vw,20px);line-height:1.5;margin:0 0 16px;color:var(--bulb);text-shadow:2px 2px 0 var(--mag)}
+.sumtop{display:grid;gap:4px;margin-bottom:16px}
+.sumtop b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(26px,6vw,40px);color:var(--teal);text-shadow:3px 3px 0 var(--mag)}
+.sumtop span{font-size:18px}
+.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cell{display:grid;justify-items:center;gap:2px;padding:8px 2px;text-align:center;background:#1d1240;box-shadow:inset 0 0 0 3px #3b2a7a;color:var(--ink)}
+.cell b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:13px}
+.cell span{font-size:13px;line-height:1.1;min-height:2.2em;overflow-wrap:anywhere;hyphens:auto}
+.cell i{font-style:normal;font-family:'Press Start 2P',monospace;font-size:13px;color:var(--bulb)}
+.cell.c-crowd{box-shadow:inset 0 0 0 3px #3d7bff}
+.cell.c-cult{box-shadow:inset 0 0 0 3px #3ddc6a}
+.cell.c-gold{background:linear-gradient(115deg,#d9a520,#ffe27a 45%,#e2b23a);color:#1a0d00;box-shadow:none}
+.cell.c-holo{background:linear-gradient(115deg,#ff8ad8,#8ab4ff 35%,#7dffe0 65%,#fff58a);color:#1f1036;box-shadow:none}
+.cell.c-gold i,.cell.c-holo i{color:#1a0d00}
+.cell.c-out,.cell.c-bad{opacity:.6}
+#sshare{margin:16px 0;padding:12px 14px;background:#000;color:var(--ink);font:16px/1.5 'Pixelify Sans',sans-serif;white-space:pre-wrap;box-shadow:inset 0 0 0 2px #3b2a7a}
+.mact{display:flex;flex-wrap:wrap;gap:10px}
+.mfoot{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.mfoot b{color:var(--bulb);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.dp{display:none}.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pre{position:absolute;inset:-8px 0 0;z-index:4;display:grid;place-content:center;justify-items:center;gap:12px;background:#04020c;box-shadow:inset 0 0 0 3px var(--teal);text-align:center;padding:16px}
 .pre[hidden]{display:none}
 .pre1{font-family:'Press Start 2P',monospace;font-weight:400;font-size:clamp(18px,3vw,26px);color:var(--bulb);text-shadow:3px 3px 0 var(--mag)}
@@ -267,7 +311,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
 <body>
 <nav>
   <a class="logo" href="#play">Deep<span>Cut</span></a>
-  <div class="links"><a href="#play">Today's reel</a><a href="#how">How to play</a><a href="#leaders">Leaderboard</a></div>
+  <div class="links"><a href="#play">Daily dive</a><a href="#how">How to play</a><a href="#leaders">Leaderboard</a></div>
 </nav>
 
 <main>
@@ -275,7 +319,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
   <div class="wrap stage">
     <div>
       <div class="marquee">
-        <div class="mtop"><span>Prompt <b id="pnum">1</b> of 5 · <span class="cat" id="pcat">Movies</span></span><span id="pplayers">Tonight's reel</span></div>
+        <div class="mtop"><span>Prompt <b id="pnum">1</b> of <span id="pof">7</span> · <span class="cat" id="pcat">Movies</span></span><span id="pmode">Daily dive</span></div>
         <div class="clock" id="clock" hidden role="timer" aria-label="Time left"><span class="secs" id="secs">25<small>s</small></span><div class="track"><i id="fuse"></i></div></div>
         <h1 id="prompt">Name a Pixar feature film</h1>
         <form id="f" autocomplete="off">
@@ -307,14 +351,17 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
     </div>
 
     <aside>
-      <h2>Your tickets</h2>
+      <h2>Your dive</h2>
+      <div class="depthbox"><b id="depth">0 ft</b><span id="land">Multiplex lobby</span></div>
+      <div class="vault" aria-hidden="true"><div class="shaft"><i id="fill"></i><b id="diver"></b></div><div class="marks" id="marks"></div></div>
       <div class="stubs" id="stubs"></div>
-      <div class="total"><span>Tonight's score</span><b id="tot">0</b></div>
+      <div class="total"><span>Score</span><b id="tot">0</b></div>
+      <div class="stats" id="stats"></div>
       <div class="demo">
         <h3>Try every print-out</h3>
         <div class="chips" id="chips"></div>
       </div>
-      <p class="sample">Preview with sample answers and player counts. The demo buttons don't change your score.</p>
+      <p class="sample">Preview with sample answers, percentages and stats. The demo buttons don't change your score.</p>
     </aside>
   </div>
 </section>
@@ -326,17 +373,17 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="10" width="48" height="34" rx="4" fill="#1a1200"/><rect x="10" y="16" width="36" height="22" rx="2" fill="#39f0ff"/><circle cx="14" cy="50" r="3" fill="#1a1200"/><circle cx="28" cy="50" r="3" fill="#1a1200"/><circle cx="42" cy="50" r="3" fill="#1a1200"/></svg>
         <h3>Get a prompt</h3>
-        <p>Five prompts a night from movies, TV, games and music, with 25 seconds on the clock for each one.</p>
+        <p>Seven prompts a day from movies, TV, games and music. You get 25 seconds and one answer for each.</p>
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 14h40v10a6 6 0 0 0 0 8v10H8V32a6 6 0 0 0 0-8z" fill="#2fd3c0"/><path d="M22 14v28" stroke="#062421" stroke-width="2" stroke-dasharray="3 3"/></svg>
-        <h3>Dig for a deep cut</h3>
-        <p>Answers are checked against a film and TV database. A wrong answer scores zero, so no making things up.</p>
+        <h3>Dig for a rare answer</h3>
+        <p>Answers are checked against a film and TV database, with small typos forgiven. A wrong answer or no answer scores zero.</p>
       </div>
       <div>
         <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#1a1200" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#1a1200" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#1a1200" opacity=".35"/><rect x="42" y="44" width="8" height="6" fill="#2fd3c0"/><circle cx="46" cy="36" r="5" fill="#2fd3c0"/></svg>
-        <h3>See where you landed</h3>
-        <p>About a second after you lock in, your score pops up and the machine starts printing. The rarer your answer, the more tickets you get.</p>
+        <h3>Dig to the vault floor</h3>
+        <p>Every point takes you 10 feet deeper into the film vault. A perfect 700 reaches the vault floor at 7,000 feet.</p>
       </div>
     </div>
     <div class="tiers" id="tiers"></div>
@@ -347,22 +394,32 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
 <section class="band lead" id="leaders">
   <div class="wrap lgrid">
     <div>
-      <h2>Last night's leaders</h2>
-      <table>
-        <thead><tr><th class="r">#</th><th>Player</th><th>Deepest cut</th><th class="r">Score</th></tr></thead>
+      <h2>Yesterday's deepest dives</h2>
+      <div class="scroll"><table>
+        <thead><tr><th class="r">#</th><th>Player</th><th>Rarest answer</th><th class="r dp">Depth</th><th class="r">Score</th></tr></thead>
         <tbody id="lb"></tbody>
-      </table>
+      </table></div>
     </div>
     <div class="tip">
       <h2 style="font-size:24px">Scoring</h2>
-      <p>Points fall as more players match you. If 1 in 2 people gave your answer you get a few points; if you were <b>1 in 50,000</b> you get close to 100.</p>
-      <p>A correct answer that nobody else gave earns the full 100 and a gold ticket on your profile.</p>
-      <p>Prompts reset at midnight, so everyone plays the same five.</p>
+      <p>Each answer lands in a rarity level worth <b>10, 30, 60, 85 or 100 points</b>, based on how many players gave it so far. A wrong answer or running out of time scores 0.</p>
+      <p>Each point is 10 feet of depth, so a perfect day of seven 100s reaches the vault floor at <b>7,000 feet</b>.</p>
+      <p>Everyone gets the same seven prompts, which reset at midnight. Finish the daily dive to keep your streak, then play practice dives as long as you like.</p>
     </div>
   </div>
 </section>
 </main>
 
+<div class="modal" id="sum" hidden role="dialog" aria-modal="true" aria-labelledby="sumh">
+  <div class="mbox">
+    <h2 id="sumh">Daily dive complete</h2>
+    <div class="sumtop"><b id="sdepth">0 ft</b><span id="sland"></span><span id="sscore"></span></div>
+    <div class="sgrid" id="sgrid"></div>
+    <pre id="sshare"></pre>
+    <div class="mact"><button class="btn" id="share" type="button">Copy result</button><button class="btn ghost" id="practice" type="button">Practice dive</button><button class="btn ghost" id="closeSum" type="button">See answers</button></div>
+    <p class="mfoot"><span id="sstreak"></span> · Next daily dive in <b id="snext">0:00:00</b> · <button class="link" id="replay" type="button">Replay today (preview only)</button></p>
+  </div>
+</div>
 <footer><span>Deep Cut · a nightly game of obscure movie and TV answers</span><span>Design preview, all numbers are sample data</span></footer>
 
 <script>
@@ -372,56 +429,96 @@ const P=[
  {cat:"TV",q:"Name a character from The Office (US)",a:[["Michael Scott",18040,"michael"],["Dwight Schrute",12110,"dwight"],["Jim Halpert",8020,"jim"],["Pam Beesly",5130,"pam|pam halpert"],["Kevin Malone",3080,"kevin"],["Creed Bratton",2510,"creed"],["Stanley Hudson",1810,"stanley"],["Angela Martin",1620,"angela"],["Andy Bernard",1500,"andy"],["Toby Flenderson",1210,"toby"],["Oscar Martinez",1100,"oscar"],["Ryan Howard",900,"ryan"],["Kelly Kapoor",800,"kelly"],["Meredith Palmer",700,"meredith"],["Darryl Philbin",650,"darryl"],["Phyllis Vance",600,"phyllis"],["Erin Hannon",500,"erin"],["Jan Levinson",420,"jan"],["Holly Flax",300,"holly"],["Gabe Lewis",180,"gabe"],["Bob Vance",160,"bob vance vance refrigeration"],["Roy Anderson",150,"roy"],["Mose Schrute",140,"mose"],["Robert California",120],["David Wallace",110],["Nellie Bertram",90,"nellie"],["Todd Packer",85],["Karen Filippelli",70,"karen"],["Pete Miller",45,"pete"],["Clark Green",40,"clark"],["Deangelo Vickers",35,"deangelo"],["Nate Nickerson",30,"nate"],["Hank Tate",22,"hank"],["Hidetoshi Hasagawa",4,"hidetoshi"]]},
  {cat:"TV",q:"Name a TV series with a dragon in it",a:[["Game of Thrones",21300,"got"],["House of the Dragon",9020,"hotd"],["Avatar: The Last Airbender",3100,"avatar|atla|avatar the last airbender"],["Dragon Ball Z",2540,"dbz|dragon ball"],["The Witcher",2010,"witcher"],["Pokémon",1600,"pokemon"],["Dragon Tales",1200],["Merlin",900],["Dragons: Riders of Berk",800,"riders of berk|dragons"],["The Dragon Prince",700,"dragon prince"],["The Legend of Korra",600,"korra|legend of korra"],["American Dragon: Jake Long",450,"american dragon|jake long"],["Wings of Fire",300],["Once Upon a Time",250],["Miss Kobayashi's Dragon Maid",180,"dragon maid"],["Puff the Magic Dragon",60]]},
  {cat:"Games",q:"Name a video game with a number in its title",a:[["Grand Theft Auto V",15100,"gta 5|gta v|grand theft auto 5"],["Red Dead Redemption 2",7020,"rdr2|red dead 2"],["Final Fantasy VII",6010,"final fantasy 7|ff7"],["Half-Life 2",4030,"half life 2"],["Resident Evil 4",3610,"re4"],["Portal 2",3500],["Super Mario 64",3020,"mario 64"],["Left 4 Dead",2800,"left 4 dead 2|l4d"],["Fallout 4",2210],["Call of Duty: Black Ops 2",2000,"black ops 2"],["Persona 5",1900],["Dark Souls 3",1500,"dark souls iii"],["Mass Effect 2",1100],["Kingdom Hearts II",900,"kingdom hearts 2"],["Tetris 99",210],["Doom 64",120],["Zero Escape: 999",35,"999|nine hours nine persons nine doors"]]},
- {cat:"Movies",q:"Name a Best Picture winner",a:[["Titanic",12040],["The Godfather",8010,"godfather"],["Oppenheimer",6020],["Parasite",5050],["Forrest Gump",4500],["Gladiator",3010],["The Return of the King",2600,"return of the king|lord of the rings|lotr"],["Everything Everywhere All at Once",2200,"everything everywhere"],["Schindler's List",2000,"schindlers list"],["Casablanca",1800],["Moonlight",1200],["Braveheart",1100],["Slumdog Millionaire",1000],["Rocky",950],["No Country for Old Men",800],["The Shape of Water",700,"shape of water"],["CODA",600],["Birdman",520],["Green Book",500],["Spotlight",450],["Anora",420],["Rain Man",400],["The Artist",380],["Chicago",350],["Annie Hall",300],["Wings",60],["Marty",30],["Tom Jones",25],["Cavalcade",12]]}
+ {cat:"Movies",q:"Name a Best Picture winner",a:[["Titanic",12040],["The Godfather",8010,"godfather"],["Oppenheimer",6020],["Parasite",5050],["Forrest Gump",4500],["Gladiator",3010],["The Return of the King",2600,"return of the king|lord of the rings|lotr"],["Everything Everywhere All at Once",2200,"everything everywhere"],["Schindler's List",2000,"schindlers list"],["Casablanca",1800],["Moonlight",1200],["Braveheart",1100],["Slumdog Millionaire",1000],["Rocky",950],["No Country for Old Men",800],["The Shape of Water",700,"shape of water"],["CODA",600],["Birdman",520],["Green Book",500],["Spotlight",450],["Anora",420],["Rain Man",400],["The Artist",380],["Chicago",350],["Annie Hall",300],["Wings",60],["Marty",30],["Tom Jones",25],["Cavalcade",12]]},
+ {cat:"Movies",q:"Name a movie with a shark in it",a:[["Jaws",20100],["The Meg",5020,"meg"],["Sharknado",4010],["Finding Nemo",3020],["Deep Blue Sea",2510],["Shark Tale",2200],["The Shallows",1600,"shallows"],["47 Meters Down",1210],["Jaws 2",900],["Open Water",700],["Under Paris",380],["Jaws: The Revenge",300,"jaws 4|jaws the revenge"],["Soul Surfer",200],["Sharktopus",150],["The Reef",90],["Bait",60],["Megalodon",40],["Shark Attack 3: Megalodon",25,"shark attack 3"],["Batman (1966)",18,"batman 1966|batman the movie"]]},
+ {cat:"Music",q:"Name a song from a Disney animated film",a:[["Let It Go",19100],["Hakuna Matata",6050],["We Don't Talk About Bruno",5500,"bruno"],["A Whole New World",5010],["Under the Sea",4020],["How Far I'll Go",3010],["Circle of Life",2810],["Be Our Guest",2210],["Part of Your World",2000],["I'll Make a Man Out of You",1900,"make a man out of you"],["The Bare Necessities",1300,"bare necessities"],["Colors of the Wind",1100],["Friend Like Me",900],["Surface Pressure",800],["Poor Unfortunate Souls",700],["I Just Can't Wait to Be King",650],["Gaston",600],["Kiss the Girl",500],["Prince Ali",450],["Go the Distance",400],["Reflection",300],["Zero to Hero",250],["Mother Knows Best",220],["Shiny",180],["Almost There",160],["Cruella De Vil",120],["Everybody Wants to Be a Cat",70],["The Siamese Cat Song",35],["Trashin' the Camp",30],["Heffalumps and Woozles",28]]},
+ {cat:"Movies",q:"Name a horror movie villain",a:[["Freddy Krueger",11000,"freddy"],["Michael Myers",9000],["Jason Voorhees",8800,"jason"],["Ghostface",5200],["Chucky",5000],["Pennywise",4800,"it"],["Jigsaw",3000],["Leatherface",2600],["Hannibal Lecter",1500,"hannibal"],["Annabelle",1400],["Norman Bates",1200],["Pinhead",1100],["The Nun",1050,"valak"],["Art the Clown",900,"art"],["Samara",800,"samara morgan"],["M3GAN",700,"megan"],["Candyman",600],["Esther",500],["The Babadook",400,"babadook"],["Pearl",300],["The Leprechaun",220,"leprechaun"],["Damien Thorn",160,"damien"],["Mama",140],["The Tall Man",90],["Pumpkinhead",70],["Bughuul",60,"mr boogie"],["Dr. Giggles",12,"dr giggles"]]},
+ {cat:"TV",q:"Name an anime series",a:[["Naruto",12000],["One Piece",9000],["Attack on Titan",8000],["Dragon Ball Z",6000,"dbz|dragon ball"],["Death Note",5000],["Demon Slayer",4500],["My Hero Academia",3500,"mha"],["Pokémon",3000,"pokemon"],["Jujutsu Kaisen",2800,"jjk"],["Fullmetal Alchemist",2000,"fullmetal alchemist brotherhood|fma"],["Cowboy Bebop",1800],["Neon Genesis Evangelion",1500,"evangelion"],["Bleach",1400],["Sailor Moon",1300],["Chainsaw Man",1200],["Spy x Family",1100,"spy family"],["Hunter x Hunter",1000,"hunter hunter"],["Frieren",600,"frieren beyond journey's end"],["Mob Psycho 100",500,"mob psycho"],["Serial Experiments Lain",140,"lain"],["Dorohedoro",110],["Paranoia Agent",80],["Mushishi",60],["Ping Pong the Animation",45],["Kino's Journey",40],["Odd Taxi",35],["Haibane Renmei",22]]}
 ];
-const LB=[["reelrachel","Cavalcade",462],["boothmonster","Hank Tate",451],["nightowl_film","Zero Escape: 999",438],["dvdbinpicks","Elio",430],["popcornprophet","Puff the Magic Dragon",417],["kubrickfan88","Marty",409]];
+const LB=[["reelrachel","Cavalcade",640],["boothmonster","Hank Tate",615],["nightowl_film","Zero Escape: 999",585],["dvdbinpicks","Elio",560],["popcornprophet","Puff the Magic Dragon",530],["kubrickfan88","Dr. Giggles",505]];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g,"and").replace(/[^a-z0-9 ]/g," ").replace(/^the /,"").replace(/\s+/g," ").trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("en-US");
 const total=p=>p.a.reduce((t,x)=>t+x[1],0);
-function find(p,v){const n=norm(v);if(!n)return -1;return p.a.findIndex(x=>norm(x[0])===n||(x[2]||"").split("|").some(al=>norm(al)===n))}
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>2)return 9;
+  const d=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}
+  return d[b.length];
+}
+function find(p,v){
+  const n=norm(v);if(!n)return {idx:-1};
+  const keys=x=>[x[0]].concat(x[2]?x[2].split("|"):[]).map(norm);
+  const i=p.a.findIndex(x=>keys(x).includes(n));if(i>=0)return {idx:i};
+  const tol=n.length>=8?2:n.length>=5?1:0;if(!tol)return {idx:-1};
+  let best=-1,bd=9;
+  p.a.forEach((x,k)=>{for(const key of keys(x)){const dd=lev(n,key);if(dd<bd){bd=dd;best=k}}});
+  return bd<=tol?{idx:best,fixed:true}:{idx:-1};
+}
 const TIERS=[
- {k:"hit",name:"Box-office hit",min:0,n:1,odd:"More than 1 in 10"},
- {k:"cult",name:"Cult classic",min:10,n:2,odd:"1 in 10 to 100"},
- {k:"deep",name:"Deep cut",min:100,n:4,odd:"1 in 100 to 1,000"},
- {k:"gold",name:"Golden reel",min:1000,n:6,odd:"1 in 1,000 to 10,000"},
- {k:"holo",name:"Only you",min:10000,n:8,odd:"Rarer than 1 in 10,000, or nobody else"}];
+ {k:"hit",name:"Blockbuster",min:0,pts:10,n:1,em:"⬜",odd:"More than 1 in 10"},
+ {k:"crowd",name:"Crowd pleaser",min:10,pts:30,n:2,em:"🟦",odd:"1 in 10 to 100"},
+ {k:"cult",name:"Cult classic",min:100,pts:60,n:4,em:"🟩",odd:"1 in 100 to 1,000"},
+ {k:"gold",name:"Golden reel",min:1000,pts:85,n:6,em:"🟨",odd:"1 in 1,000 to 10,000"},
+ {k:"holo",name:"Only you",min:10000,pts:100,n:8,em:"🟪",odd:"Rarer than 1 in 10,000"}];
+const MISS={out:{k:"out",name:"Out of time",pts:0,em:"⬛"},bad:{k:"bad",name:"No match",pts:0,em:"⬛"}};
 function tierOf(c,tot){const o=c<=1?Infinity:tot/c;let t=TIERS[0];for(const x of TIERS)if(o>=x.min)t=x;return t}
-function score(count,tot){if(count<=1)return 100;return Math.max(1,Math.round(100*(1-Math.log(count)/Math.log(tot))))}
+const cnt=(p,pk)=>pk.idx>=0?p.a[pk.idx][1]:1;
+const shownName=(p,pk)=>pk.idx>=0?p.a[pk.idx][0]:pk.v;
+function tierFor(p,pk){return pk.out?MISS.out:pk.bad?MISS.bad:tierOf(cnt(p,pk),total(p))}
+const LAND=[[0,"Multiplex lobby"],[1000,"Video store"],[2500,"Bargain bin"],[4000,"Film archive"],[5500,"Lost media"],[7000,"Vault floor"]];
+function landAt(ft){let l=LAND[0][1];for(const x of LAND)if(ft>=x[0])l=x[1];return l}
 
 const $=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion:reduce)");
-const LIMIT=25;
+const LIMIT=25,N=7,MAX=700;
 const STEP=[0,0,1,2,2,3,3,4,4];
-const cnt=(p,pk)=>pk.idx>=0?p.a[pk.idx][1]:1;
-const shownName=(p,pk)=>pk.idx>=0?p.a[pk.idx][0]:pk.v;
-let S={i:0,picks:[],phase:"play",deadline:0};
-let clockT=0,runId=0,fresh=false;
+const DAILY=[0,1,2,3,4,5,6];
+const dayKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const dateStr=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+let S={mode:"daily",order:DAILY.slice(),i:0,picks:[],phase:"play",deadline:0};
+const cur=()=>P[S.order[S.i]];
+const lbl=()=>(S.mode==="daily"?"Daily":"Practice")+" · "+(S.i+1)+"/"+N;
+let clockT=0,runId=0,fresh=false,preT=[],sumT=0,nextT=0;
+
+function loadStats(){
+  try{const j=JSON.parse(localStorage.getItem("deepcut-stats")||"null");if(j&&typeof j.played==="number")return j}catch(e){}
+  return {played:11,streak:4,best:6,bestScore:515,lastDay:"",sample:true};
+}
+let ST=loadStats();
+function recordDaily(sum){
+  const t=dayKey(new Date());if(ST.lastDay===t)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  ST.streak=(ST.lastDay===dayKey(y)||ST.sample)?ST.streak+1:1;
+  ST.played++;ST.best=Math.max(ST.best,ST.streak);ST.bestScore=Math.max(ST.bestScore,sum);ST.lastDay=t;ST.sample=false;
+  try{localStorage.setItem("deepcut-stats",JSON.stringify(ST))}catch(e){}
+}
+function shownSum(){return S.picks.reduce((t,pk,k)=>t+(pk&&(k!==S.i||S.phase==="done")?tierFor(P[S.order[k]],pk).pts:0),0)}
 
 function start(saved){
-  if(saved&&Array.isArray(saved.picks)&&saved.phase)S=saved;
-  else{S.deadline=Date.now()+18000;setTimeout(()=>{if(S.phase==="play"&&S.i===0&&!S.picks[0]){$("ans").value="The Good Dinosaur";lockNow("The Good Dinosaur")}},1400)}
+  if(saved&&Array.isArray(saved.picks)&&Array.isArray(saved.order)&&saved.phase)S=saved;
+  else{S.deadline=Date.now()+18000;setTimeout(()=>{if(S.mode==="daily"&&S.phase==="play"&&S.i===0&&!S.picks[0]){$("ans").value="The Good Dinosaur";lockNow("The Good Dinosaur")}},1400)}
   if(S.phase==="reveal")S.phase="done";
   window.claude?.hot?.snapshot?.(()=>S);
   render();
-  const p=P[S.i],pk=S.picks[S.i];
-  if(S.phase==="done"&&pk&&!pk.out)printTickets(shownName(p,pk),cnt(p,pk),total(p),{instant:true,label:"Round "+(S.i+1)});
+  const p=cur(),pk=S.picks[S.i];
+  if(S.phase==="done"&&pk&&!pk.out&&!pk.bad)printTickets(shownName(p,pk),cnt(p,pk),total(p),{instant:true,label:lbl()});
 }
 
 function render(){
-  const p=P[S.i],tot=total(p),pick=S.picks[S.i],ph=S.phase;
-  $("pnum").textContent=S.i+1;$("pcat").textContent=p.cat;$("prompt").textContent=p.q;
-  $("pplayers").textContent="Tonight's reel · "+new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const p=cur(),tot=total(p),pick=S.picks[S.i],ph=S.phase;
+  $("pnum").textContent=S.i+1;$("pof").textContent=N;$("pcat").textContent=p.cat;$("prompt").textContent=p.q;
+  $("pmode").textContent=S.mode==="daily"?"Daily dive · "+dateStr:"Practice dive";
   $("ans").disabled=$("go").disabled=ph!=="play";
   if(ph!=="play")$("ans").value=pick&&!pick.out?pick.v:"";
   const h=$("hint");h.className="hint";
-  h.textContent=ph==="play"?"You have 25 seconds. Find an answer that is correct, but that almost nobody else gave."
-    :ph==="reveal"?(pick.out?"Time's up.":pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick.left!=null?" with "+pick.left+"s to spare":"")+". Let's see how deep that cut goes…")
-    :pick.out?"Time's up. Here's what players have said so far.":"Here's how your answer compares with everyone who has played so far.";
+  h.textContent=ph==="play"?"25 seconds, one answer. Find one that's correct but that almost nobody else gave."
+    :ph==="reveal"?(pick.out?"Time's up.":pick.auto?"Time's up, so we locked in what you'd typed.":"Locked in"+(pick.left!=null?" with "+pick.left+"s to spare":"")+". Checking…")
+    :pick.out?"Out of time. That prompt scores 0.":pick.bad?"No match. That prompt scores 0.":"Here's how your answer compares with everyone who has played so far.";
   if(ph==="play")startClock();else stopClock();
   $("res").classList.toggle("on",ph==="done");
   if(ph==="done")renderResult(p,tot,pick);
-  renderStubs();
+  renderSide();
 }
 
 function pc(c,tot){const v=c/tot*100;return v>=10?v.toFixed(0)+"%":v>=0.1?v.toFixed(1)+"%":"<0.1%"}
@@ -434,35 +531,34 @@ function countUp(n){
 }
 
 function renderResult(p,tot,pick){
+  const t=tierFor(p,pick);
   const sorted=p.a.map((x,k)=>({n:x[0],c:x[1],k})).sort((a,b)=>b.c-a.c);
   const max=sorted[0].c;
   const mine=pick.idx>=0?sorted.findIndex(x=>x.k===pick.idx):-1;
   if(pick.out){
     $("odds").textContent="Time's up";
-    $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>No tickets this round.</b>";
-  }else if(pick.idx>=0){
+    $("vtext").innerHTML="The clock hit zero before you locked anything in. <b>0 points, no tickets.</b>";
+  }else if(pick.bad){
+    $("odds").textContent="No match";
+    $("vtext").innerHTML="<b>"+esc(pick.v)+"</b> isn't in the database for this prompt, so it scores 0. Check the spelling, or that it really fits. <span class=\"note\">This preview only knows its sample answers.</span>";
+  }else{
     const c=p.a[pick.idx][1];
     countUp(Math.round(tot/c));
-    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far. It ranks "+(mine+1)+" of "+sorted.length+" answers.";
-  }else{
-    $("odds").textContent="1 of 1";
-    $("vtext").innerHTML="Nobody else said <b>"+esc(pick.v)+"</b>. On the live site this is checked against the database first; here it counts as a perfect deep cut.";
+    $("vtext").innerHTML="<b>"+esc(p.a[pick.idx][0])+"</b> was given by "+pc(c,tot)+" of players so far. It ranks "+(mine+1)+" of "+sorted.length+" answers."+(pick.fixed?" <span class=\"note\">Spelling fixed from “"+esc(pick.v)+"”.</span>":"");
   }
-  $("pts").innerHTML="+"+pick.pts+"<small>points</small>";
-  $("tier").textContent=pick.out?"No ticket":tierOf(cnt(p,pick),tot).name;
+  $("pts").innerHTML="+"+t.pts+"<small>points · "+fmt(t.pts*10)+" ft</small>";
+  $("tier").textContent=t.name;
   let n=0;
-  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i data-w="'+Math.max(1.5,x.c/max*100).toFixed(1)+'" style="transition-delay:'+(n++*90)+'ms"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+(x.c<=1&&me&&pick.idx<0?"Only you":pc(x.c,tot))+'</span></div>';
+  const row=(x,r,me)=>'<div class="row'+(me?" me":"")+'"><span class="rk">'+r+'</span><div class="bar"><i data-w="'+Math.max(1.5,x.c/max*100).toFixed(1)+'" style="transition-delay:'+(n++*90)+'ms"></i><span>'+esc(x.n)+'</span></div><span class="ct">'+pc(x.c,tot)+'</span></div>';
   let h=sorted.slice(0,6).map((x,r)=>row(x,r+1,r===mine)).join("");
-  if(mine>=6){h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true)}
-  else if(pick.idx<0&&!pick.out){h+='<div class="gap">⋯ '+(sorted.length-6)+' more answers</div>'+row({n:pick.v,c:1},"–",true)}
+  if(mine>=6)h+='<div class="gap">⋯ '+(mine-6)+' more answers</div>'+row(sorted[mine],mine+1,true);
   const rarest=sorted[sorted.length-1];
-  if(mine!==sorted.length-1&&(pick.idx>=0||pick.out))h+='<div class="gap">Rarest valid answer so far: '+esc(rarest.n)+' ('+pc(rarest.c,tot)+')</div>';
+  if(mine!==sorted.length-1)h+='<div class="gap">Rarest valid answer so far: '+esc(rarest.n)+' ('+pc(rarest.c,tot)+')</div>';
   $("rows").innerHTML=h;
   const bars=[...$("rows").querySelectorAll(".bar i")];
   if(fresh&&!RM.matches)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>{b.style.width=b.dataset.w+"%"})));
   else bars.forEach(b=>{b.style.transition="none";b.style.width=b.dataset.w+"%"});
-  const last=S.i===P.length-1;
-  $("acts").innerHTML=last?'<button class="btn" id="share" type="button">Copy my results</button><button class="btn ghost" id="again" type="button">Play again</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
+  $("acts").innerHTML=S.i===N-1?'<button class="btn" id="seesum" type="button">See my dive</button>':'<button class="btn" id="next" type="button">Next prompt</button>';
 }
 
 function ticketEl(name,label,t){
@@ -487,7 +583,7 @@ function printTickets(name,c,tot,o={}){
     return lv;
   };
   const final=()=>{mach.classList.remove("busy");scr.innerHTML=esc(t.name)+"<small>"+esc(odds)+" · "+esc(name)+"</small>"};
-  if(o.instant){for(let i=0;i<t.n;i++)place(i);final();if(o.onDone)o.onDone();return}
+  if(o.instant){for(let i=0;i<t.n;i++)place(i);final();return}
   mach.classList.add("busy");
   scr.innerHTML=o.quick?"Printing<small>Here they come…</small>":"Scanning<small>Checking answers…</small>";
   let at=RM.matches?300:o.quick?250:1500;
@@ -497,7 +593,7 @@ function printTickets(name,c,tot,o={}){
     at+=RM.matches?150:o.quick?420+i*70:650+i*90;
   }
   at+=RM.matches?0:o.quick?600:900;
-  setTimeout(()=>{if(id!==runId)return;final();if(t.k==="holo"&&!RM.matches)burst(name,label,t);if(o.onDone)o.onDone()},at);
+  setTimeout(()=>{if(id!==runId)return;final();if(t.k==="holo"&&!RM.matches)burst(name,label,t)},at);
 }
 function burst(name,label,t){
   const sky=document.createElement("div");sky.className="sky";document.body.appendChild(sky);
@@ -517,8 +613,7 @@ function burst(name,label,t){
   }
   setTimeout(()=>sky.remove(),longest+100);
 }
-function resetPrinter(){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Ready<small>Waiting for your answer</small>"}
-let preT=[];
+function setScreen(a,b){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML=esc(a)+"<small>"+esc(b)+"</small>"}
 function preAnim(done){
   const pre=$("pre"),roll=$("roll"),load=$("load");
   preT.forEach(clearTimeout);preT=[];
@@ -544,46 +639,87 @@ function startClock(){
 }
 function stopClock(){clearInterval(clockT);clockT=0;$("clock").hidden=true}
 function tickClock(){
-  if(S.phase!=="play"&&S.phase!=="sealed"){stopClock();return}
+  if(S.phase!=="play"){stopClock();return}
   const ms=Math.max(0,S.deadline-Date.now()),sec=Math.ceil(ms/1000);
   $("secs").innerHTML=sec+"<small>s</small>";
   $("fuse").style.transform="scaleX("+(ms/(LIMIT*1000)).toFixed(4)+")";
   $("clock").classList.toggle("low",sec<=5);
   if(ms<=0)endRound();
 }
-function seal(v,left){
-  const p=P[S.i],idx=find(p,v);
-  S.picks[S.i]={v,idx,pts:idx>=0?score(p.a[idx][1],total(p)):100,left};
-}
+function seal(v,left){const r=find(cur(),v);S.picks[S.i]={v,idx:r.idx,left,fixed:!!r.fixed,bad:r.idx<0}}
 function lockNow(v){seal(v,Math.max(0,Math.ceil((S.deadline-Date.now())/1000)));reveal()}
 function endRound(){
   stopClock();
-  if(S.phase==="play"){
-    const v=$("ans").value.trim();
-    if(v){seal(v,null);S.picks[S.i].auto=true}
-    else S.picks[S.i]={v:"Time's up",idx:-1,pts:0,out:true};
-  }
+  if(S.phase!=="play")return;
+  const v=$("ans").value.trim();
+  if(v){seal(v,null);S.picks[S.i].auto=true}
+  else S.picks[S.i]={v:"Time's up",idx:-1,out:true};
   reveal();
 }
 function reveal(){
-  const p=P[S.i],pk=S.picks[S.i];
+  const p=cur(),pk=S.picks[S.i];
   S.phase="reveal";S.deadline=0;render();
-  const finish=()=>{S.phase="done";fresh=true;render();fresh=false;document.querySelector("#res .verdict").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"})};
-  if(pk.out){runId++;$("tray").innerHTML="";$("mach").classList.remove("busy");$("scr").innerHTML="Time's up<small>No tickets printed</small>";setTimeout(finish,RM.matches?0:900);return}
-  preAnim(()=>{finish();printTickets(shownName(p,pk),cnt(p,pk),total(p),{quick:true,label:"Round "+(S.i+1)})});
+  const finish=()=>{
+    S.phase="done";fresh=true;render();fresh=false;
+    document.querySelector("#res .verdict").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"});
+    if(S.i===N-1){clearTimeout(sumT);sumT=setTimeout(openSum,pk.out||pk.bad?1200:3200)}
+  };
+  if(pk.out){setScreen("Out of time","No tickets printed");preT.push(setTimeout(finish,RM.matches?0:700));return}
+  preAnim(()=>{
+    finish();
+    if(pk.bad)setScreen("No match","No tickets printed");
+    else printTickets(shownName(p,pk),cnt(p,pk),total(p),{quick:true,label:lbl()});
+  });
 }
 
-function renderStubs(){
-  let sum=0;
-  $("stubs").innerHTML=P.map((p,k)=>{
-    const pk=S.picks[k],cur=k===S.i,shown=pk&&!(cur&&S.phase!=="done");
-    const tt=shown?(pk.out?{k:"",name:"No ticket"}:tierOf(cnt(p,pk),total(p))):null;
-    if(shown)sum+=pk.pts;
-    const cls=cur&&S.phase==="play"?"now":tt?(tt.k==="gold"||tt.k==="holo"?tt.k:""):pk?"":"todo";
-    const ans=pk?esc(pk.v):cur?"Your turn":"Locked";
-    const sub=tt?tt.name:pk?"Printing…":p.q.replace(/^Name an? /,"");
-    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(sub)+'</span><span class="s">'+(shown?pk.pts:pk?"?":"–")+'</span></div>'}).join("");
-  $("tot").textContent=sum;
+function renderSide(){
+  const sum=shownSum(),ft=sum*10,pct=(ft/(MAX*10)*100).toFixed(2)+"%";
+  $("stubs").innerHTML=S.order.map((pi,k)=>{
+    const p=P[pi],pk=S.picks[k],isCur=k===S.i,shown=pk&&!(isCur&&S.phase!=="done");
+    const tt=shown?tierFor(p,pk):null;
+    const cls=isCur&&S.phase==="play"?"now":tt?(tt.k==="gold"||tt.k==="holo"?tt.k:tt.pts?"":"miss"):pk?"":"todo";
+    const ans=pk?esc(pk.out?"No answer":pk.idx>=0?p.a[pk.idx][0]:pk.v):isCur?"Your turn":"Locked";
+    const sub=tt?tt.name:pk?"Checking…":p.q.replace(/^Name an? /,"");
+    return '<div class="stub '+cls+'"><span class="n">'+(k+1)+'</span><span class="q"><b>'+ans+'</b>'+esc(sub)+'</span><span class="s">'+(shown?tt.pts:pk?"?":"–")+'</span></div>'}).join("");
+  $("tot").textContent=sum+" / "+MAX;
+  $("depth").textContent=fmt(ft)+" ft";
+  $("land").textContent=landAt(ft);
+  $("fill").style.height=pct;$("diver").style.top=pct;
+  [...$("marks").children].forEach((m,k)=>m.classList.toggle("on",ft>=LAND[k][0]));
+  $("stats").innerHTML='<div><b>'+ST.streak+'</b>Day streak</div><div><b>'+ST.played+'</b>Dives</div><div><b>'+ST.best+'</b>Best streak</div><div><b>'+ST.bestScore+'</b>Best score</div>';
+}
+
+function shareText(){
+  const sum=shownSum();
+  return "Deep Cut "+(S.mode==="daily"?"daily dive · "+dateStr:"practice dive")+"\n"+S.picks.map((pk,k)=>tierFor(P[S.order[k]],pk).em).join("")+"\n"+sum+"/"+MAX+" · "+fmt(sum*10)+" ft · "+landAt(sum*10);
+}
+function tickNext(){
+  const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);
+  const s=Math.max(0,Math.floor((m-n)/1000)),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+  $("snext").textContent=hh+":"+String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+}
+function openSum(){
+  if(S.phase!=="done"||S.i!==N-1)return;
+  const sum=shownSum(),ft=sum*10;
+  if(S.mode==="daily")recordDaily(sum);
+  $("sumh").textContent=S.mode==="daily"?"Daily dive complete":"Practice dive complete";
+  $("sdepth").textContent=fmt(ft)+" ft";$("sland").textContent="You reached the "+landAt(ft).toLowerCase();
+  $("sscore").textContent=sum+" of "+MAX+" points";
+  $("sgrid").innerHTML=S.picks.map((pk,k)=>{const t=tierFor(P[S.order[k]],pk);return '<div class="cell c-'+t.k+'"><b>'+(k+1)+'</b><span>'+esc(t.name)+'</span><i>'+t.pts+'</i></div>'}).join("");
+  $("sshare").textContent=shareText();
+  $("sstreak").textContent=S.mode==="daily"?ST.streak+" day streak":"Practice dives don't count toward your streak";
+  renderSide();
+  $("sum").hidden=false;$("share").focus();
+  tickNext();clearInterval(nextT);nextT=setInterval(tickNext,1000);
+}
+function closeSum(){$("sum").hidden=true;clearInterval(nextT)}
+function newGame(mode){
+  preT.forEach(clearTimeout);preT=[];clearTimeout(sumT);closeSum();
+  let order=DAILY.slice();
+  if(mode==="practice"){order=P.map((_,k)=>k);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}order=order.slice(0,N)}
+  S={mode,order,i:0,picks:[],phase:"play",deadline:0};
+  $("pre").hidden=true;setScreen("Ready","Waiting for your answer");$("ans").value="";render();
+  $("play").scrollIntoView({behavior:RM.matches?"auto":"smooth"});$("ans").focus({preventScroll:true});
 }
 
 $("f").addEventListener("submit",e=>{
@@ -593,25 +729,28 @@ $("f").addEventListener("submit",e=>{
   if(!v){$("hint").textContent="Type an answer first.";$("hint").className="hint err";return}
   lockNow(v);
 });
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sum").hidden)closeSum()});
 document.addEventListener("click",e=>{
+  if(e.target.id==="sum"){closeSum();return}
   const t=e.target.closest("button");if(!t)return;
-  if(t.id==="next"){preT.forEach(clearTimeout);$("pre").hidden=true;S.i++;S.phase="play";S.deadline=0;resetPrinter();$("ans").value="";render();$("ans").focus()}
-  if(t.id==="again"){preT.forEach(clearTimeout);$("pre").hidden=true;S={i:0,picks:[],phase:"play",deadline:0};resetPrinter();$("ans").value="";render();$("ans").focus()}
+  if(t.id==="next"){preT.forEach(clearTimeout);$("pre").hidden=true;S.i++;S.phase="play";S.deadline=0;setScreen("Ready","Waiting for your answer");$("ans").value="";render();$("ans").focus()}
+  if(t.id==="seesum")openSum();
+  if(t.id==="closeSum")closeSum();
+  if(t.id==="practice")newGame("practice");
+  if(t.id==="replay")newGame("daily");
+  if(t.id==="share")navigator.clipboard?.writeText(shareText()).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
   if(t.dataset.demo){
     if(S.phase==="reveal")return;
     const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];
     printTickets(p.a[ai][0],p.a[ai][1],total(p),{label:"Demo"});
     $("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"});
   }
-  if(t.id==="share"){
-    const txt="Deep Cut tonight: "+S.picks.reduce((s,x)=>s+x.pts,0)+" pts\n"+S.picks.map((x,k)=>(k+1)+". "+(x.out?"Ran out of time":x.v)+" (+"+x.pts+")").join("\n");
-    navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
-  }
 });
-const DEMO=[[0,"Toy Story","",""],[0,"Coco","",""],[0,"The Good Dinosaur","",""],[1,"Hank Tate","g",""],[1,"Hidetoshi Hasagawa","h",""]];
+const DEMO=[[0,"Toy Story",""],[0,"Coco",""],[0,"The Good Dinosaur",""],[1,"Hank Tate","g"],[1,"Hidetoshi Hasagawa","h"]];
 $("chips").innerHTML=DEMO.map(d=>{const p=P[d[0]],ai=p.a.findIndex(x=>x[0]===d[1]),c=p.a[ai][1];return '<button type="button" class="chip '+d[2]+'" data-demo="'+d[0]+','+ai+'">'+esc(tierOf(c,total(p)).name)+'</button>'}).join("");
-$("tiers").innerHTML=TIERS.map(t=>'<div class="tier"><b>'+t.name+'</b><span class="odd">'+t.odd+'</span><div class="mini '+(t.k==="gold"?"g":t.k==="holo"?"h":"")+'">'+'<i></i>'.repeat(t.n)+(t.k==="holo"?' <span style="font-size:13px;font-weight:700">+ they fly</span>':'')+'</div></div>').join("");
-$("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r">'+r[2]+'</td></tr>').join("");
+$("tiers").innerHTML=TIERS.map(t=>'<div class="tier"><b>'+t.name+'</b><span class="odd">'+t.odd+'</span><span class="tp">'+t.pts+' pts</span><div class="mini '+(t.k==="gold"?"g":t.k==="holo"?"h":"")+'">'+'<i></i>'.repeat(t.n)+(t.k==="holo"?' <span class="fly">+ they fly</span>':'')+'</div></div>').join("")+'<div class="tier miss"><b>No match / out of time</b><span class="odd">Wrong answer or no answer</span><span class="tp">0 pts</span></div>';
+$("marks").innerHTML=LAND.map(x=>'<span style="top:'+(x[0]/(MAX*10)*100)+'%">'+esc(x[1])+' <em>'+fmt(x[0])+' ft</em></span>').join("");
+$("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r dp">'+fmt(r[2]*10)+' ft</td><td class="r">'+r[2]+'</td></tr>').join("");
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
