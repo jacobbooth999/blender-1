@@ -42,14 +42,11 @@ sil = np.array(m).astype(np.float32) / 255
 # puffy hood: grow outward ~45px with lumpy edge
 grow = blurf(sil, 14)
 hood = grow > 0.20 + 0.05 * fbm((4, 4), 21, 2)
-hx, hy = P(366, 202); hr = np.sqrt(((xx - hx) / L(114)) ** 2 + ((yy - hy) / L(128)) ** 2) + 0.07 * (fbm((6, 6), 23, 3) - 0.5)
-hood = hood | (hr < 1.0)
-headzone = 1 - smooth(0.95, 1.12, hr)
 hoodf = blurf(hood.astype(np.float32), 1.2)
 # face opening (soft, slightly irregular)
-fcx, fcy = P(366, 206); frx, fry = L(66), L(92)
-fr = np.sqrt(((xx - fcx) / frx) ** 2 + ((yy - fcy) / fry) ** 2) + 0.025 * (fbm((8, 8), 31, 3) - 0.5)
-opening = 1 - smooth(0.975, 1.0, fr)
+fcx, fcy = P(366, 213); frx, fry = L(73), L(86)
+fr = np.sqrt(((xx - fcx) / frx) ** 2 + ((yy - fcy) / fry) ** 2) + 0.08 * (fbm((5, 5), 31, 3) - 0.5)
+opening = 1 - smooth(0.72, 1.12, fr)
 wrapf = np.clip(hoodf * (1 - opening), 0, 1)
 
 # ---------- texture coordinates, curved around the head ----------
@@ -59,8 +56,7 @@ rr = np.minimum(r, 0.97)
 kk = (np.arcsin(rr) / rr - 1) * 0.5 * (1 - smooth(0.8, 1.02, r))
 LX = xx + kk * (xx - hcx); LY = yy + kk * (yy - hcy)
 # crumple: the film is scrunched, so warp it a lot at mid scale
-LX += (fbm((5, 5), 5, 2) - 0.5) * L(14) + headzone * (fbm((10, 10), 15, 3) - 0.5) * L(34)
-LY += (fbm((5, 5), 6, 2) - 0.5) * L(14) + headzone * (fbm((10, 10), 16, 3) - 0.5) * L(34)
+LX += (fbm((5, 5), 5, 2) - 0.5) * L(14); LY += (fbm((5, 5), 6, 2) - 0.5) * L(14)
 d1 = sample(LX, LY, math.radians(23))
 d2 = sample(LX * 1.07 + 311, LY * 1.07 + 157, math.radians(-38))
 layer = fbm((5, 5), 71, 3)                                          # where 2 layers overlap
@@ -96,8 +92,8 @@ src = np.array(fg).astype(np.float32)
 edge_dist = blurf(hood.astype(np.float32), 14)
 body_in = blurf(sil, 40)
 thick = 0.10 + 0.05 * layer + 0.22 * (1 - smooth(0.55, 0.98, body_in)) + 0.25 * (1 - smooth(0.5, 0.95, edge_dist))
-rim = np.exp(-((fr - 1.075) / 0.05) ** 2) * hoodf                   # rolled edge around the face
-thick = thick + 0.22 * rim + 0.18 * bands + 0.20 * headzone * (0.7 + 0.6 * layer)
+rim = np.zeros_like(fr)                   # rolled edge around the face
+thick = thick + 0.30 * rim + 0.18 * bands
 thick = np.clip(thick, 0, 0.75) * np.maximum(wrapf, bands)
 film = np.array([236, 238, 242], np.float32)
 out = src * (1 - thick[..., None]) + film * thick[..., None]
@@ -114,18 +110,14 @@ out = out * (1 - (0.22 * bands * (1 - bround)))[..., None]
 out = out + (255 - out) * (0.20 * bround ** 3)[..., None]
 out = out * (1 - 0.16 * blurf(np.clip(bshadow, 0, 1), 3))[..., None]
 # soft shadow the hood casts onto the face just inside the opening
-shad = smooth(0.86, 1.0, fr) * opening
-out = out * (1 - 0.20 * shad)[..., None]
-cl = np.exp(-((fr - 1.0) / 0.012) ** 2)
-out = out * (1 - 0.30 * cl)[..., None]
-lip = np.exp(-((fr - 1.03) / 0.018) ** 2) * hoodf
-out = out + (255 - out) * (0.45 * lip)[..., None]
+shad = smooth(0.70, 0.95, fr) * opening * blurf(hood.astype(np.float32), 8)
+pass
 # faint contact shadow on the wall outside the hood (light from upper left)
 hb = blurf(hood.astype(np.float32), 20); sh_ = np.zeros_like(hb); oy_, ox_ = int(L(10)), int(L(8)); sh_[oy_:, ox_:] = hb[:-oy_, :-ox_]
 outside = (1 - hoodf) * sh_
 out = out * (1 - 0.18 * outside)[..., None]
 
-fe = np.clip(1 - np.abs(hoodf - 0.5) * 2, 0, 1) ** 2 * smooth(1.05, 1.15, fr)
+fe = np.clip(1 - np.abs(hoodf - 0.5) * 2, 0, 1) ** 2 * (1 - opening)
 out = out + (255 - out) * (fe * 0.45)[..., None]
 res = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((W0, H0), Image.LANCZOS)
 a = np.array(res).astype(np.float32)
