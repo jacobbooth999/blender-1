@@ -366,7 +366,7 @@ footer{background:#000;color:var(--soft);font-size:16px;border-top:4px solid var
         <h3>Try every print-out</h3>
         <div class="chips" id="chips"></div>
       </div>
-      <p class="sample">Preview with sample answers, percentages and stats. The demo buttons don't change your score.</p>
+      <p class="sample">Preview with sample answers, percentages and stats. The demo buttons print sample tickets and don't change your score.</p>
     </aside>
   </div>
 </section>
@@ -440,7 +440,7 @@ const P=[
  {cat:"Movies",q:"Name a horror movie villain",a:[["Freddy Krueger",11000,"freddy"],["Michael Myers",9000],["Jason Voorhees",8800,"jason"],["Ghostface",5200],["Chucky",5000],["Pennywise",4800,"it"],["Jigsaw",3000],["Leatherface",2600],["Hannibal Lecter",1500,"hannibal"],["Annabelle",1400],["Norman Bates",1200],["Pinhead",1100],["The Nun",1050,"valak"],["Art the Clown",900,"art"],["Samara",800,"samara morgan"],["M3GAN",700,"megan"],["Candyman",600],["Esther",500],["The Babadook",400,"babadook"],["Pearl",300],["The Leprechaun",220,"leprechaun"],["Damien Thorn",160,"damien"],["Mama",140],["The Tall Man",90],["Pumpkinhead",70],["Bughuul",60,"mr boogie"],["Dr. Giggles",12,"dr giggles"]]},
  {cat:"TV",q:"Name an anime series",a:[["Naruto",12000],["One Piece",9000],["Attack on Titan",8000],["Dragon Ball Z",6000,"dbz|dragon ball"],["Death Note",5000],["Demon Slayer",4500],["My Hero Academia",3500,"mha"],["Pokémon",3000,"pokemon"],["Jujutsu Kaisen",2800,"jjk"],["Fullmetal Alchemist",2000,"fullmetal alchemist brotherhood|fma"],["Cowboy Bebop",1800],["Neon Genesis Evangelion",1500,"evangelion"],["Bleach",1400],["Sailor Moon",1300],["Chainsaw Man",1200],["Spy x Family",1100,"spy family"],["Hunter x Hunter",1000,"hunter hunter"],["Frieren",600,"frieren beyond journey's end"],["Mob Psycho 100",500,"mob psycho"],["Serial Experiments Lain",140,"lain"],["Dorohedoro",110],["Paranoia Agent",80],["Mushishi",60],["Ping Pong the Animation",45],["Kino's Journey",40],["Odd Taxi",35],["Haibane Renmei",22]]}
 ];
-const LB=[["reelrachel","Cavalcade",640],["boothmonster","Hank Tate",615],["nightowl_film","Zero Escape: 999",585],["dvdbinpicks","Elio",560],["popcornprophet","Puff the Magic Dragon",530],["kubrickfan88","Dr. Giggles",505]];
+const LB=[["reelrachel","Mac and Me",640],["boothmonster","Herbie Goes Bananas",615],["nightowl_film","Okami",585],["dvdbinpicks","Pushing Daisies",560],["popcornprophet","Zardoz",530],["kubrickfan88","Ernest Scared Stupid",505]];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g,"and").replace(/[^a-z0-9 ]/g," ").replace(/^the /,"").replace(/\s+/g," ").trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("en-US");
@@ -575,7 +575,7 @@ function printTickets(name,c,tot,o={}){
     else el.animate([{transform:"translate(0,-40px)"},{transform:"translate(0,34px)",offset:.45},{transform:"translate(0,40px)",offset:.62},{transform:end}],{duration:1000,easing:"cubic-bezier(.3,.7,.4,1)",fill:"both"});
     return lv;
   };
-  const final=()=>{mach.classList.remove("busy");scr.innerHTML=esc(t.name)+"<small>"+esc(odds)+" · "+esc(name)+"</small>"};
+  const final=()=>{mach.classList.remove("busy");scr.innerHTML=esc(t.name)+"<small>"+(o.demo?"Demo print-out":esc(odds)+" · "+esc(name))+"</small>"};
   if(o.instant){for(let i=0;i<t.n;i++)place(i);final();return}
   mach.classList.add("busy");
   scr.innerHTML=o.quick?"Printing<small>Here they come…</small>":"Scanning<small>Checking answers…</small>";
@@ -745,13 +745,13 @@ document.addEventListener("click",e=>{
   if(t.id==="share")navigator.clipboard?.writeText(shareText()).then(()=>{t.textContent="Copied"},()=>{t.textContent="Copy blocked"});
   if(t.dataset.demo){
     if(S.phase==="reveal")return;
-    const [pi,ai]=t.dataset.demo.split(",").map(Number),p=P[pi];
-    printTickets(p.a[ai][0],p.a[ai][1],total(p),{label:"Demo"});
+    const d=DEMO[Number(t.dataset.demo)];
+    printTickets("Sample answer",d[0],10000,{label:"Demo",demo:true});
     $("mach").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"});
   }
 });
-const DEMO=[[0,"Toy Story",""],[0,"Coco",""],[0,"The Good Dinosaur",""],[1,"Hank Tate","g"],[1,"Hidetoshi Hasagawa","h"]];
-$("chips").innerHTML=DEMO.map(d=>{const p=P[d[0]],ai=p.a.findIndex(x=>x[0]===d[1]),c=p.a[ai][1];return '<button type="button" class="chip '+d[2]+'" data-demo="'+d[0]+','+ai+'">'+esc(tierOf(c,total(p)).name)+'</button>'}).join("");
+const DEMO=[[2000,""],[300,""],[40,""],[4,"g"],[1,"h"]];
+$("chips").innerHTML=DEMO.map((d,k)=>'<button type="button" class="chip '+d[1]+'" data-demo="'+k+'">'+esc(tierOf(d[0],10000).name)+'</button>').join("");
 $("tiers").innerHTML=TIERS.map(t=>'<div class="tier"><b>'+t.name+'</b><span class="odd">'+t.odd+'</span><span class="tp">'+t.pts+' pts</span><div class="mini '+(t.k==="gold"?"g":t.k==="holo"?"h":"")+'">'+'<i></i>'.repeat(t.n)+(t.k==="holo"?' <span class="fly">+ they fly</span>':'')+'</div></div>').join("")+'<div class="tier miss"><b>No match / out of time</b><span class="odd">Wrong answer or no answer</span><span class="tp">0 pts</span></div>';
 $("marks").innerHTML=LAND.map(x=>'<span style="top:'+(100-x[0]/MAX*100)+'%">'+esc(x[1])+' <em>'+money(x[0])+'</em></span>').join("");
 $("lb").innerHTML=LB.map((r,k)=>'<tr><td class="r">'+(k+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="r dp">'+money(r[2])+'</td><td class="r">'+r[2]+'</td></tr>').join("");
