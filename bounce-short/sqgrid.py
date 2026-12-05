@@ -6,13 +6,16 @@ import numpy as np
 import choreo as C
 import square as SQ
 
-NG = SQ.NG
+NG = 48                                   # dense grid like the reference video
+SP = 2.9 / (NG - 1)                       # same footprint as before, balls nearly touching
+BR = 0.47 * SP
+KS = NG / 18                              # pattern scale vs the old 18x18 grid
 g = (np.arange(NG) - (NG - 1) / 2)
 GU, GV = np.meshgrid(g, g)
 GU = GU.ravel(); GV = GV.ravel()
-X = GU * SQ.SP; Z = GV * SQ.SP
+X = GU * SP; Z = GV * SP
 N = len(X)
-R = (NG - 1) / 2 * SQ.SP
+R = (NG - 1) / 2 * SP
 HALF = (NG - 1) / 2
 CHEB = np.maximum(np.abs(GU), np.abs(GV)) / HALF          # square rings
 MANH = (np.abs(GU) + np.abs(GV)) / (2 * HALF)            # diamonds
@@ -29,8 +32,12 @@ def pattern(name):
     if name == "pyramid": return CHEB                          # edges land first -> pyramid
     if name == "pit": return 1 - CHEB
     if name == "diamond": return MANH
-    if name == "checker": return ((GU + GV + 1) % 2).astype(float)
-    if name == "blocks": return (((np.floor((GU + HALF) / 2) + np.floor((GV + HALF) / 2)) % 2)).astype(float)
+    if name == "checker":
+        b = max(1, int(round(KS)))
+        return ((np.floor((GU + HALF) / b) + np.floor((GV + HALF) / b)) % 2).astype(float)
+    if name == "blocks":
+        b = max(2, int(round(2 * KS)))
+        return ((np.floor((GU + HALF) / b) + np.floor((GV + HALF) / b)) % 2).astype(float)
     if name == "sqripple": return 0.5 - 0.5 * np.cos(3 * np.pi * CHEB)
     if name == "diaripple": return 0.5 - 0.5 * np.cos(3 * np.pi * MANH)
     if name == "xcross": return np.minimum(np.abs(GU - GV), np.abs(GU + GV)) / (2 * HALF)
@@ -50,7 +57,7 @@ def build():
     for i, (name, s) in enumerate(SCHEDULE):
         f = pattern(name)
         if name == "drop":
-            rel = 0.05 * RING
+            rel = 0.05 * RING / KS
             land = rel + math.sqrt(2 * DROP_H / G)
             period = float(land.max()) + 0.30
             cyc.append(dict(name=name, t0=t, T=land, tmax=period, period=period, hops=None, rel=rel,

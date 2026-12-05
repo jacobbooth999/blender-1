@@ -14,10 +14,12 @@ if os.environ.get("PROFILE") == "sqgrid":
     FRAMES = None
     NFRAMES = SQG.NFRAMES
     DUR = SQG.DURATION
+    BR_, SP_ = SQG.BR, SQG.SP
 else:
     FRAMES, IT, II, IV, IK = SQ.load()
     NFRAMES = SQ.NFRAMES
     DUR = SQ.DURATION
+    BR_, SP_ = SQ.BR, SQ.SP
 
 
 def camera(t):
@@ -150,12 +152,12 @@ def render(fr, scale=1.0):
         b, a1, a2 = SQG.plate_offset(t), 0.0, 0.0
         ybase = SQ.Y0 + b
         h, _ = SQG.heights(t)
-        P = np.stack([SQG.X, ybase + SQ.BR + h, SQG.Z], 1)
+        P = np.stack([SQG.X, ybase + BR_ + h, SQG.Z], 1)
     else:
         b, a1, a2 = SQ.plate_state(t)
         ybase = SQ.Y0 + b
         P = FRAMES[min(fr, len(FRAMES) - 1)].copy()
-    hrel = P[:, 1] - (ybase + SQ.BR)
+    hrel = P[:, 1] - (ybase + BR_)
     col = palette(np.clip(hrel / 1.6, 0, 1) ** 0.85).astype(np.float64)
     if SQG is not None:
         fin = SQG.CYCLES[-1]; tl = t - (fin["t0"] + fin["tmax"])
@@ -165,31 +167,31 @@ def render(fr, scale=1.0):
     kind = np.zeros((H, W), np.uint8); gw = np.zeros((H, W), np.float32)
     glow = 0.35 * (abs(a1) / 0.16 + abs(a2) / 0.17)
     background_square(img, kind, gw, pos, right, up, fwd, f, cx, cy, SQ.PLATE_A, SQ.A_IN, ybase,
-                      ybase + SQ.RIM_H, a1, a2, SQ.LM, SQ.SP, glow)
+                      ybase + SQ.RIM_H, a1, a2, SQ.LM, SP_, glow)
     L = np.array([-0.45, 0.62, 0.64]); L /= np.linalg.norm(L)
 
     def proj(Q):
         v = Q - pos
         zc = v @ fwd
         return cx + f * (v @ right) / zc, cy - f * (v @ up) / zc, zc
-    bpx = f * SQ.BR / np.linalg.norm(pos)
+    bpx = f * BR_ / np.linalg.norm(pos)
     # ground mirror
     Q = P.copy(); Q[:, 1] = -Q[:, 1]
     sx, sy, zc = proj(Q)
     refl = np.zeros_like(img)
-    draw_balls(refl, sx, sy, f * SQ.BR / zc, col, np.argsort(-zc), 1.0, L[0], -L[1], L[2])
+    draw_balls(refl, sx, sy, f * BR_ / zc, col, np.argsort(-zc), 1.0, L[0], -L[1], L[2])
     refl = cv2.GaussianBlur(refl, (0, 0), max(1.0, 0.36 * bpx))
     img += refl * ((kind == 1) * gw)[..., None]
     # glossy plate
     Q = P.copy(); Q[:, 1] = 2 * ybase - Q[:, 1]
     sx, sy, zc = proj(Q)
     gl = np.zeros_like(img)
-    draw_balls(gl, sx, sy, f * SQ.BR / zc, col, np.argsort(-zc), 1.0, L[0], -L[1], L[2])
+    draw_balls(gl, sx, sy, f * BR_ / zc, col, np.argsort(-zc), 1.0, L[0], -L[1], L[2])
     gl = cv2.GaussianBlur(gl, (0, 0), max(2.0, 0.72 * bpx))
     img += gl * (kind == 2)[..., None] * 0.28
     # balls
     sx, sy, zc = proj(P)
-    draw_balls(img, sx, sy, f * SQ.BR / zc, col, np.argsort(-zc), 1.0, L[0], L[1], L[2])
+    draw_balls(img, sx, sy, f * BR_ / zc, col, np.argsort(-zc), 1.0, L[0], L[1], L[2])
     img = cv2.resize(img, (W // SS, H // SS), interpolation=cv2.INTER_AREA)
     h2, w2 = img.shape[:2]
     small = cv2.resize(img, (w2 // 4, h2 // 4), interpolation=cv2.INTER_AREA)
