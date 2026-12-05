@@ -130,7 +130,9 @@ def tone(freq, dur, kind='saw', d=0.25, vol=1.0):
 
 def add(buf, t, x, g=1.0):
     i = int(t * SR)
-    if i >= len(buf):
+    if i < 0:
+        x, i = x[-i:], 0
+    if i >= len(buf) or len(x) == 0:
         return
     x = x[: len(buf) - i]
     buf[i: i + len(x)] += x * g
