@@ -1,0 +1,24 @@
+{
+  "title": "WOULD YOU RATHER",
+  "subtitle": "JOB EDITION",
+  "intro_voice": "Would you rather? Job edition! Pick one before time runs out.",
+  "outro_voice": "Which job did you pick? Tell me in the comments, and follow for part two!",
+  "questions": [
+    {"a": {"label": "Doctor", "say": "Be a doctor", "card": "doctor"},
+     "b": {"label": "Pilot", "say": "or a pilot?", "card": "pilot"}, "pct": [48, 52]},
+    {"a": {"label": "Astronaut", "say": "Be an astronaut", "card": "astronaut"},
+     "b": {"label": "Deep-sea diver", "say": "or a deep sea diver?", "card": "diver"}, "pct": [64, 36]},
+    {"a": {"label": "Chef", "say": "Be a chef", "card": "chef"},
+     "b": {"label": "Firefighter", "say": "or a firefighter?", "card": "firefighter"}, "pct": [41, 59]},
+    {"a": {"label": "Game developer", "say": "Be a game developer", "card": "gamedev"},
+     "b": {"label": "Pro athlete", "say": "or a pro athlete?", "card": "athlete"}, "pct": [55, 45]},
+    {"a": {"label": "Clean toilets forever", "say": "Clean toilets forever", "card": "toilet"},
+     "b": {"label": "like this video", "say": "or like this video?", "card": "like"}, "pct": null},
+    {"a": {"label": "Teacher", "say": "Be a teacher", "card": "teacher"},
+     "b": {"label": "Police officer", "say": "or a police officer?", "card": "police"}, "pct": [37, 63]},
+    {"a": {"label": "Artist", "say": "Be an artist", "card": "artist"},
+     "b": {"label": "Scientist", "say": "or a scientist?", "card": "scientist"}, "pct": [46, 54]},
+    {"a": {"label": "YouTuber", "say": "Be a famous YouTuber", "card": "youtuber"},
+     "b": {"label": "Movie star", "say": "or a movie star?", "card": "moviestar"}, "pct": [58, 42]}
+  ]
+}
