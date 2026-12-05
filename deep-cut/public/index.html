@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Cut</title>
+<meta name="description" content="A daily arcade game of rare movie and TV answers. Seven prompts, 25 seconds each: the fewer players who match you, the more you score.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23160c33'/%3E%3Crect x='2' y='4' width='12' height='8' fill='%23ffe14a'/%3E%3Crect x='5' y='4' width='1' height='8' fill='%23160c33'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="#play">Deep<span>Cut</span></a>
+  <div class="links"><a href="#play">Daily dive</a><a href="#how">How to play</a><a href="#leaders">Leaderboard</a><button class="snd" id="snd" type="button" aria-pressed="true">Sound on</button></div>
+</nav>
+
+<main>
+<section class="band curtain" id="play">
+  <div class="wrap stage">
+    <div>
+      <div class="marquee" id="cab" data-view="intro">
+        <div class="hud"><span>Score <b id="hudtot">000</b><small>/ 700</small></span><span>Ticket price <b id="huddep">$0.00</b></span></div>
+        <div class="mtop"><span id="pinfo">Daily dive</span><span id="pmode">Loading…</span></div>
+
+        <div class="intro" id="intro">
+          <h1 id="introH">Seven prompts. 25 seconds each.</h1>
+          <p id="introP">Name something from movies, TV or games that fits the prompt, but that almost nobody else would think of. The rarer your answer, the more you score.</p>
+          <div class="actions" id="introActs"><button class="btn" id="startBtn" type="button" disabled>Loading…</button></div>
+        </div>
+
+        <div class="playing" id="playing">
+          <div class="clock" id="clock" hidden role="timer" aria-label="Time left"><span class="secs" id="secs">25<small>s</small></span><div class="track"><i id="fuse"></i></div></div>
+          <h1 id="prompt"></h1>
+          <form id="f" autocomplete="off">
+            <label for="ans" class="sr">Your answer</label>
+            <input id="ans" placeholder="Think deeper than the obvious one…" maxlength="60" autocapitalize="off" spellcheck="false">
+            <button class="btn" type="submit" id="go">Lock it in</button>
+          </form>
+          <p class="tries" id="tries" hidden></p>
+          <p class="hint" id="hint"></p>
+        </div>
+
+        <div class="printer" aria-live="polite">
+          <div class="pre" id="pre" hidden><b class="pre1">Locked in!</b><div class="roll" id="roll">1 in ????</div><div class="load" id="load"></div><span class="pre2">Checking your answer</span></div>
+          <div class="mach" id="mach"><span class="led"></span><div class="screen" id="scr">Ready<small>Insert answer to play</small></div></div>
+          <div class="tray" id="tray"></div>
+        </div>
+
+        <div class="result" id="res">
+          <div class="verdict">
+            <div><div class="tierlbl" id="tier"></div><div class="big" id="odds"></div></div>
+            <div class="vtext" id="vtext"></div>
+            <div class="pts" id="pts"></div>
+          </div>
+          <div class="actions" id="acts"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <h2>Your ticket price</h2>
+      <div class="depthbox"><b id="depth">$0.00</b><span id="land">Bargain matinee</span></div>
+      <div class="vault" aria-hidden="true"><div class="shaft"><i id="fill"></i><b id="diver"></b></div><div class="marks" id="marks"></div></div>
+      <div class="stubs" id="stubs"></div>
+      <div class="total"><span>Score</span><b id="tot">0 / 700</b></div>
+      <div class="stats" id="stats"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>Be the only one who thought of it</h2>
+    <div class="steps">
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="10" width="48" height="34" fill="#1a1200"/><rect x="10" y="16" width="36" height="22" fill="#39f0ff"/><rect x="12" y="48" width="6" height="6" fill="#1a1200"/><rect x="25" y="48" width="6" height="6" fill="#1a1200"/><rect x="38" y="48" width="6" height="6" fill="#1a1200"/></svg>
+        <h3>Get a prompt</h3>
+        <p>Seven prompts a day from movies, TV, games and music, with 25 seconds for each. If your answer doesn't register, keep guessing until the clock runs out.</p>
+      </div>
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 14h40v10a6 6 0 0 0 0 8v10H8V32a6 6 0 0 0 0-8z" fill="#ff3ea5"/><path d="M22 14v28" stroke="#1a1200" stroke-width="2" stroke-dasharray="3 3"/></svg>
+        <h3>Dig for a rare answer</h3>
+        <p>Answers are checked against curated lists, and autocorrect forgives hard spellings. Run out of time without a valid answer and you score zero.</p>
+      </div>
+      <div>
+        <svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="34" width="8" height="16" fill="#1a1200" opacity=".35"/><rect x="18" y="22" width="8" height="28" fill="#1a1200" opacity=".35"/><rect x="30" y="8" width="8" height="42" fill="#1a1200" opacity=".35"/><rect x="42" y="2" width="8" height="48" fill="#ff3ea5"/></svg>
+        <h3>Build a pricier ticket</h3>
+        <p>Every point adds 10¢ to your ticket price. A perfect 700 points buys a $70.00 golden ticket.</p>
+      </div>
+    </div>
+    <div class="tiers" id="tiers"></div>
+  </div>
+</section>
+
+<section class="band lead" id="leaders">
+  <div class="wrap lgrid">
+    <div>
+      <h2>Today's best dives</h2>
+      <div class="scroll"><table>
+        <thead><tr><th class="r">#</th><th>Player</th><th>Rarest answer</th><th class="r">Ticket</th><th class="r">Score</th></tr></thead>
+        <tbody id="lbToday"></tbody>
+      </table></div>
+      <h2 class="h2b">Yesterday</h2>
+      <div class="scroll"><table>
+        <thead><tr><th class="r">#</th><th>Player</th><th>Rarest answer</th><th class="r">Ticket</th><th class="r">Score</th></tr></thead>
+        <tbody id="lbYesterday"></tbody>
+      </table></div>
+    </div>
+    <div class="tip">
+      <h2>Scoring</h2>
+      <p>Each answer lands in a rarity level worth <b>10, 30, 60, 85 or 100 points</b>, based on how many players gave it.</p>
+      <p>Rarity starts from our own estimates of how common each answer is. As real players answer, their picks take over, so an answer lots of people choose becomes less rare.</p>
+      <p>Everyone gets the same seven prompts, which reset at midnight UTC. Finish the daily dive to keep your streak, then play practice dives as long as you like.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="sum" hidden role="dialog" aria-modal="true" aria-labelledby="sumh">
+  <div class="mbox">
+    <h2 id="sumh">Daily dive complete</h2>
+    <div class="sumtop"><b id="sdepth">$0.00</b><span id="sland"></span><span id="sscore"></span></div>
+    <div class="sgrid" id="sgrid"></div>
+    <pre id="sshare"></pre>
+    <form class="nameform" id="nameform" autocomplete="off">
+      <label for="nick">Name for the leaderboard</label>
+      <div><input id="nick" maxlength="18" placeholder="Your name"><button class="btn ghost" type="submit">Save</button></div>
+      <p class="hint" id="namemsg"></p>
+    </form>
+    <div class="mact"><button class="btn" id="share" type="button">Copy result</button><button class="btn ghost" id="practice" type="button">Practice dive</button><button class="btn ghost" id="closeSum" type="button">Close</button></div>
+    <p class="mfoot"><span id="sstreak"></span> · Next daily dive in <b id="snext">0:00:00</b></p>
+  </div>
+</div>
+
+<footer><span>Deep Cut · a daily game of rare movie and TV answers</span><span>Resets at midnight UTC</span></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
