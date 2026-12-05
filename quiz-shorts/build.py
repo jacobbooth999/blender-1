@@ -257,13 +257,24 @@ def mix_audio(segs, voice, total, path):
 
 # ---------------------------------------------------------------- graphics
 _cache = {}
+PHOTO_FOCUS_Y = {}  # per-photo vertical crop position (0 = top, 1 = bottom)
 
 
 def card(name):
     """Card with white rounded border and soft shadow, RGBA."""
     if name in _cache:
         return _cache[name]
-    img = Image.open(os.path.join(ROOT, 'build/cards', f'{name}.png')).convert('RGB').resize((CARD_W, CARD_H), Image.LANCZOS)
+    photo = os.path.join(ROOT, 'photos', f'{name}.jpg')
+    if os.path.exists(photo):  # real photo: cover-crop to the card size
+        img = Image.open(photo).convert('RGB')
+        sc = max(CARD_W / img.width, CARD_H / img.height)
+        img = img.resize((math.ceil(img.width * sc), math.ceil(img.height * sc)), Image.LANCZOS)
+        fy = PHOTO_FOCUS_Y.get(name, 0.4)
+        x0 = (img.width - CARD_W) // 2
+        y0 = int((img.height - CARD_H) * fy)
+        img = img.crop((x0, y0, x0 + CARD_W, y0 + CARD_H))
+    else:
+        img = Image.open(os.path.join(ROOT, 'build/cards', f'{name}.png')).convert('RGB').resize((CARD_W, CARD_H), Image.LANCZOS)
     pad, b, r = 40, 10, 34
     cw, chh = CARD_W + 2 * b, CARD_H + 2 * b
     out = Image.new('RGBA', (cw + 2 * pad, chh + 2 * pad), (0, 0, 0, 0))
