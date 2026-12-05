@@ -17,7 +17,8 @@ W, H, FPS, SR = 1080, 1920, 30, 44100
 RED, BLUE, GREEN = (214, 8, 8), (24, 112, 214), (60, 255, 60)
 FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 FONT_BLACK = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
-VOICE_MODEL = os.path.join(ROOT, 'build/voice/en_US-ryan-high.onnx')
+VOICE = 'en_US-lessac-high'  # overridable with "voice" in content.json
+VOICE_MODEL = os.path.join(ROOT, 'build/voice', VOICE + '.onnx')
 CARD_W, CARD_H = 900, 525
 TOP_CARD_Y, TOP_LABEL_Y = 165, 830
 BOT_LABEL_Y, BOT_CARD_Y = 1095, 1240
@@ -71,11 +72,12 @@ def build_timeline(content, vdir):
     segs, voice = [], []  # voice: (t, samples)
     t = 0.0
 
-    intro = tts(content['intro_voice'], f'{vdir}/intro.wav')
-    voice.append((0.5, intro))
-    dur = 0.5 + len(intro) / SR + 0.5
-    segs.append(dict(kind='intro', t0=t, t1=t + dur))
-    t += dur
+    if content.get('intro_voice'):
+        intro = tts(content['intro_voice'], f'{vdir}/intro.wav')
+        voice.append((0.5, intro))
+        dur = 0.5 + len(intro) / SR + 0.5
+        segs.append(dict(kind='intro', t0=t, t1=t + dur))
+        t += dur
 
     real = [q for q in content['questions'] if q['pct']]
     n_real, k = len(real), 0
@@ -83,8 +85,8 @@ def build_timeline(content, vdir):
         va = tts(q['a']['say'], f'{vdir}/q{i}a.wav')
         vb = tts(q['b']['say'], f'{vdir}/q{i}b.wav')
         s = dict(kind='q', q=q, t0=t)
-        s['ta'] = t + 0.05
-        voice.append((s['ta'] + 0.2, va))
+        s['ta'] = t - 0.2 if t == 0 else t + 0.05
+        voice.append((max(0.0, s['ta'] + 0.2), va))
         s['tb'] = s['ta'] + 0.2 + len(va) / SR + 0.3
         voice.append((s['tb'] + 0.2, vb))
         tend_b = s['tb'] + 0.2 + len(vb) / SR
@@ -494,7 +496,10 @@ def main():
     name = sys.argv[1] if len(sys.argv) > 1 else 'jobs'
     content = json.load(open(os.path.join(ROOT, name, 'content.json')))
     os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
-    segs, voice, total = build_timeline(content, os.path.join(ROOT, 'build/voice', name))
+    global VOICE_MODEL
+    voice_name = content.get('voice', VOICE)
+    VOICE_MODEL = os.path.join(ROOT, 'build/voice', voice_name + '.onnx')
+    segs, voice, total = build_timeline(content, os.path.join(ROOT, 'build/voice', name, voice_name))
     SEGS = segs
     print(f'total duration {total:.2f}s, {len(segs)} segments')
     if '--still' in sys.argv:
