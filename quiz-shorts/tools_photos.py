@@ -32,7 +32,7 @@ def sheets(sd, od):
         sheet = Image.new('RGB', (tw * 5, th * 4), 'gray')
         for i, r in enumerate(res[:20]):
             try:
-                im = Image.open(io.BytesIO(fetch(r.get('thumbnail') or r['url'], 2))).convert('RGB')
+                im = Image.open(io.BytesIO(fetch(r['url'], 2))).convert('RGB')
                 im.thumbnail((tw, th))
                 sheet.paste(im, ((i % 5) * tw, (i // 5) * th))
             except Exception as e:
