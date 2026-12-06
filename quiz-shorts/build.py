@@ -19,6 +19,7 @@ FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 FONT_BLACK = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
 VOICE = 'en_US-bryce-medium'  # overridable with "voice" in content.json
 VOICE_MODEL = os.path.join(ROOT, 'build/voice', VOICE + '.onnx')
+VOICE_NAME = VOICE
 CARD_W, CARD_H = 900, 525
 TOP_CARD_Y, TOP_LABEL_Y = 165, 830
 BOT_LABEL_Y, BOT_CARD_Y = 1095, 1240
@@ -48,8 +49,29 @@ def ease_in(x):
 
 
 # ---------------------------------------------------------------- voice
+OMNIVOICE_PRESETS = {  # VoiceStudio archetypes (designed voices)
+    'omnivoice:game_host': ('male, middle-aged, moderate pitch', 42),
+}
+
+
+def omnivoice_batch(lines):
+    """lines: [(text, path)]; renders the missing ones in one engine run."""
+    todo = [{'text': t, 'out': p} for t, p in lines if not os.path.exists(p)]
+    if not todo:
+        return
+    instruct, seed = OMNIVOICE_PRESETS[VOICE_NAME]
+    jf = os.path.join(os.path.dirname(todo[0]['out']), 'jobs.json')
+    json.dump(todo, open(jf, 'w'))
+    env = dict(os.environ, OV_INSTRUCT=instruct, OV_SEED=str(seed), HF_HUB_DISABLE_XET='1')
+    py = os.environ.get('OMNIVOICE_PY', '/tmp/claude-0/s/341284525762/scratchpad/ovenv/bin/python')
+    env.setdefault('OMNIVOICE_MODEL', '/tmp/claude-0/s/341284525762/scratchpad/omnivoice-model')
+    subprocess.run([py, os.path.join(ROOT, 'omnivoice_tts.py'), jf], check=True, env=env)
+
+
 def tts(text, path):
     if not os.path.exists(path):
+        if VOICE_NAME.startswith('omnivoice:'):
+            raise RuntimeError('omnivoice line not pre-rendered: ' + path)
         subprocess.run([sys.executable, '-m', 'piper', '-m', VOICE_MODEL, '-f', path,
                         '--length-scale', '0.8', '--sentence-silence', '0.1'],
                        input=text.encode(), check=True, capture_output=True)
@@ -70,6 +92,13 @@ def tts(text, path):
 def build_timeline(content, vdir):
     os.makedirs(vdir, exist_ok=True)
     segs, voice = [], []  # voice: (t, samples)
+    if VOICE_NAME.startswith('omnivoice:'):
+        lines = [(content['outro_voice'], f'{vdir}/outro.wav')]
+        if content.get('intro_voice'):
+            lines.append((content['intro_voice'], f'{vdir}/intro.wav'))
+        for i, q in enumerate(content['questions']):
+            lines += [(q['a']['say'], f'{vdir}/q{i}a.wav'), (q['b']['say'], f'{vdir}/q{i}b.wav')]
+        omnivoice_batch(lines)
     t = 0.0
 
     if content.get('intro_voice'):
@@ -542,10 +571,11 @@ def main():
     name = sys.argv[1] if len(sys.argv) > 1 else 'jobs'
     content = json.load(open(os.path.join(ROOT, name, 'content.json')))
     os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
-    global VOICE_MODEL
+    global VOICE_MODEL, VOICE_NAME
     voice_name = content.get('voice', VOICE)
+    VOICE_NAME = voice_name
     VOICE_MODEL = os.path.join(ROOT, 'build/voice', voice_name + '.onnx')
-    segs, voice, total = build_timeline(content, os.path.join(ROOT, 'build/voice', name, voice_name))
+    segs, voice, total = build_timeline(content, os.path.join(ROOT, 'build/voice', name, voice_name.replace(':', '_')))
     SEGS = segs
     print(f'total duration {total:.2f}s, {len(segs)} segments')
     if '--still' in sys.argv:
