@@ -17,7 +17,7 @@ W, H, FPS, SR = 1080, 1920, 30, 44100
 RED, BLUE, GREEN = (214, 8, 8), (24, 112, 214), (60, 255, 60)
 FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 FONT_BLACK = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
-VOICE = 'en_US-lessac-high'  # overridable with "voice" in content.json
+VOICE = 'en_US-bryce-medium'  # overridable with "voice" in content.json
 VOICE_MODEL = os.path.join(ROOT, 'build/voice', VOICE + '.onnx')
 CARD_W, CARD_H = 900, 525
 TOP_CARD_Y, TOP_LABEL_Y = 165, 830
@@ -51,7 +51,7 @@ def ease_in(x):
 def tts(text, path):
     if not os.path.exists(path):
         subprocess.run([sys.executable, '-m', 'piper', '-m', VOICE_MODEL, '-f', path,
-                        '--length-scale', '0.92', '--sentence-silence', '0.15'],
+                        '--length-scale', '0.8', '--sentence-silence', '0.1'],
                        input=text.encode(), check=True, capture_output=True)
     with wave.open(path) as w:
         sr = w.getframerate()
@@ -93,9 +93,11 @@ def build_timeline(content, vdir):
         if q['pct']:
             k += 1
             s['num'] = (k, n_real)
-            s['tc'] = tend_b + 0.25              # countdown 3..2..1
-            s['tr'] = s['tc'] + 2.7              # reveal
-            s['t1'] = s['tr'] + 2.0
+            # timing measured from the reference: ticks start ~0.7 s after the voice, 16 ticks
+            # 0.2 s apart (3 s), ~0.65 s of silence, then ding + instant reveal, ~2.3 s hold
+            s['tc'] = tend_b + 0.6
+            s['tr'] = s['tc'] + TICKS * TICK_GAP + 0.65
+            s['t1'] = s['tr'] + 2.3
         else:
             s['tc'] = s['tr'] = None
             s['t1'] = tend_b + 1.6
@@ -177,18 +179,28 @@ def music(total):
     return buf[: int(total * SR)]
 
 
-def sfx_tick():
-    n = int(0.06 * SR)
+TICKS, TICK_GAP = 16, 0.2
+
+
+def sfx_tick(alt=False):
+    """Clock tick: short click with resonances around 5.2-5.7 kHz (measured from the reference)."""
+    rng = np.random.default_rng(7 if alt else 8)
+    n = int(0.035 * SR)
     t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 80) + np.sin(2 * np.pi * 900 * t) * np.exp(-t * 60) * 0.5).astype(np.float32)
+    click = rng.standard_normal(n) * np.exp(-t * 900)
+    sh = 1.06 if alt else 1.0
+    res = sum(np.sin(2 * np.pi * f * sh * t + ph) * np.exp(-t * d) * g for f, d, g, ph in
+              [(5250, 350, 1, 0), (5740, 420, .6, 1), (2600, 500, .2, 2), (8200, 600, .2, 0)])
+    x = click * 0.5 + res
+    return (x / np.abs(x).max()).astype(np.float32)
 
 
 def sfx_ding():
     n = int(1.4 * SR)
     t = np.arange(n) / SR
     x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in
-            [(1320, 3, 1), (1980, 4, .5), (2640, 6, .3), (3960, 8, .15)])
-    return (x * np.minimum(1, t / 0.003)).astype(np.float32) * 0.5
+            [(2643, 3.2, 1), (5284, 7, .3), (6719, 9, .35), (9820, 12, .2)])
+    return (x * np.minimum(1, t / 0.002)).astype(np.float32) * 0.6
 
 
 def sfx_whoosh(dur=0.35, up=True):
@@ -218,7 +230,7 @@ def mix_audio(segs, voice, total, path):
     for t, a in voice:
         add(vbuf, t, a)
     fx = np.zeros(n + SR, np.float32)
-    whoosh, tick, ding, pop = sfx_whoosh(), sfx_tick(), sfx_ding(), sfx_pop()
+    whoosh, tick, tick2, ding, pop = sfx_whoosh(), sfx_tick(), sfx_tick(True), sfx_ding(), sfx_pop()
     for s in segs:
         if s['kind'] == 'q':
             add(fx, s['ta'], whoosh, 0.35)
@@ -226,10 +238,9 @@ def mix_audio(segs, voice, total, path):
             add(fx, s['tb'], whoosh, 0.35)
             add(fx, s['tb'] + 0.25, pop, 0.4)
             if s['tc'] is not None:
-                for j in range(3):
-                    add(fx, s['tc'] + j * 0.9, tick, 0.55)
-                add(fx, s['tr'], ding, 0.6)
-                add(fx, s['tr'], pop, 0.5)
+                for j in range(TICKS):
+                    add(fx, s['tc'] + j * TICK_GAP, tick if j % 2 == 0 else tick2, 0.5)
+                add(fx, s['tr'], ding, 0.75)
             else:
                 add(fx, s['tb'] + 0.9, pop, 0.5)
         elif s['kind'] in ('intro', 'outro'):
@@ -241,6 +252,13 @@ def mix_audio(segs, voice, total, path):
     k = int(0.15 * SR)
     env = np.convolve(env, np.ones(k) / k, mode='same')
     duck = 1 - 0.55 * np.clip(env * 12, 0, 1)
+    # music sits low while the clock ticks, like the reference
+    for s in segs:
+        if s['kind'] == 'q' and s['tc'] is not None:
+            i0, i1 = int((s['tc'] - 0.2) * SR), int(s['tr'] * SR)
+            ramp = int(0.15 * SR)
+            duck[i0:i1] *= 0.35
+            duck[i0 - ramp:i0] *= np.linspace(1, 0.35, ramp)
     out = vbuf * 1.0 + fx * 0.8 + mus * 0.22 * duck
     # fade in/out, normalize
     f = int(0.4 * SR)
@@ -415,28 +433,20 @@ def frame_q(s, t):
         label_pop(base, q['b']['label'], BOT_LABEL_Y, s['tb'] + 0.15, t, t_out=t_out)
     else:
         pa, pb = q['pct']
-        k = ease_out((t - tr) / 0.7)
         win_a = pa > pb
         for pct, cy, win in ((pa, TOP_LABEL_Y, win_a), (pb, BOT_LABEL_Y, not win_a)):
-            val = int(round(pct * k))
-            pop = ease_out_back((t - tr) / 0.35, 2.5)
-            bump = 1 + (0.12 * math.sin(clamp01((t - tr - 0.7) / 0.35) * math.pi) if win else 0)
+            # like the reference: the labels switch straight to the final numbers, winner in green
             a = 1 - clamp01((t - t_out) / 0.15)
-            paste_center(base, text_img(f'{val}%', 130, GREEN if win else (255, 255, 255), stroke=10, black=True),
-                         W / 2, cy, max(0.01, pop * bump), a)
+            paste_center(base, text_img(f'{pct}%', 120, GREEN if win else (255, 255, 255), stroke=10, black=True),
+                         W / 2, cy, 1.0, a)
 
     # OR badge / countdown
     tc = s['tc']
     pulse = 0.0
-    if tc is not None and tc <= t < tr:
-        j = int((t - tc) / 0.9)
-        frac = 1 - (t - tc) / 2.7
-        pulse = max(0, 1 - ((t - tc) % 0.9) / 0.25)
-        or_badge(base, countdown=3 - j, ring=frac, pulse=pulse)
-    else:
-        if t < s['tb'] + 0.4:
-            pulse = max(0, 1 - abs(t - (s['tb'] + 0.1)) / 0.2)
-        or_badge(base, pulse=pulse)
+    # the reference shows no countdown graphic: the screen holds still while the clock ticks
+    if t < s['tb'] + 0.4:
+        pulse = max(0, 1 - abs(t - (s['tb'] + 0.1)) / 0.2)
+    or_badge(base, pulse=pulse)
 
     # "like" gag: thumbs bounce + finger tap ring
     if tr is None and q['b']['card'] == 'like' and t > s['tb'] + 0.9:
