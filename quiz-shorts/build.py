@@ -257,6 +257,7 @@ def mix_audio(segs, voice, total, path):
 
 # ---------------------------------------------------------------- graphics
 _cache = {}
+PHOTO_MAX_H = 610
 PHOTO_FOCUS_Y = {}  # per-photo vertical crop position (0 = top, 1 = bottom)
 
 
@@ -264,19 +265,23 @@ def card(name):
     """Card with white rounded border and soft shadow, RGBA."""
     if name in _cache:
         return _cache[name]
-    photo = os.path.join(ROOT, 'photos', f'{name}.jpg')
-    if os.path.exists(photo):  # real photo: cover-crop to the card size
+    photo = next((os.path.join(ROOT, 'photos', f'{name}.{ext}') for ext in ('png', 'jpg')
+                  if os.path.exists(os.path.join(ROOT, 'photos', f'{name}.{ext}'))), None)
+    if photo:  # real picture: keep its shape (up to 900 wide x 610 tall), cover-crop if wider
         img = Image.open(photo).convert('RGB')
-        sc = max(CARD_W / img.width, CARD_H / img.height)
+        ch = PHOTO_MAX_H
+        cwid = min(CARD_W, round(ch * img.width / img.height))
+        sc = max(cwid / img.width, ch / img.height)
         img = img.resize((math.ceil(img.width * sc), math.ceil(img.height * sc)), Image.LANCZOS)
-        fy = PHOTO_FOCUS_Y.get(name, 0.4)
-        x0 = (img.width - CARD_W) // 2
-        y0 = int((img.height - CARD_H) * fy)
-        img = img.crop((x0, y0, x0 + CARD_W, y0 + CARD_H))
+        x0 = (img.width - cwid) // 2
+        y0 = int((img.height - ch) * PHOTO_FOCUS_Y.get(name, 0.4))
+        img = img.crop((x0, y0, x0 + cwid, y0 + ch))
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
     else:
         img = Image.open(os.path.join(ROOT, 'build/cards', f'{name}.png')).convert('RGB').resize((CARD_W, CARD_H), Image.LANCZOS)
+    iw, ih = img.size
     pad, b, r = 40, 10, 34
-    cw, chh = CARD_W + 2 * b, CARD_H + 2 * b
+    cw, chh = iw + 2 * b, ih + 2 * b
     out = Image.new('RGBA', (cw + 2 * pad, chh + 2 * pad), (0, 0, 0, 0))
     sh = Image.new('L', out.size, 0)
     ImageDraw.Draw(sh).rounded_rectangle([pad, pad + 14, pad + cw, pad + chh + 14], r, fill=120)
@@ -284,8 +289,8 @@ def card(name):
     out.paste((0, 0, 0, 255), (0, 0), sh)
     frame = Image.new('RGBA', (cw, chh), (0, 0, 0, 0))
     ImageDraw.Draw(frame).rounded_rectangle([0, 0, cw - 1, chh - 1], r, fill=(255, 255, 255, 255))
-    m = Image.new('L', (CARD_W, CARD_H), 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, CARD_W - 1, CARD_H - 1], r - b, fill=255)
+    m = Image.new('L', (iw, ih), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], r - b, fill=255)
     frame.paste(img, (b, b), m)
     out.alpha_composite(frame, (pad, pad))
     _cache[name] = (out, pad + b)
