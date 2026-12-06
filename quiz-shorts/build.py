@@ -96,7 +96,7 @@ def build_timeline(content, vdir):
             # timing measured from the reference: ticks start ~0.7 s after the voice, 16 ticks
             # 0.2 s apart (3 s), ~0.65 s of silence, then ding + instant reveal, ~2.3 s hold
             s['tc'] = tend_b + 0.6
-            s['tr'] = s['tc'] + TICKS * TICK_GAP + 0.65
+            s['tr'] = s['tc'] + (CD_DING - CD_FIRST_TICK if os.path.exists(COUNTDOWN_WAV) else TICKS * TICK_GAP + 0.65)
             s['t1'] = s['tr'] + 2.3
         else:
             s['tc'] = s['tr'] = None
@@ -180,6 +180,20 @@ def music(total):
 
 
 TICKS, TICK_GAP = 16, 0.2
+# countdown sound taken from the reference video (ticks + ding, music filtered out); synthesized if missing
+COUNTDOWN_WAV = os.path.join(ROOT, 'assets', 'countdown.wav')
+CD_FIRST_TICK, CD_DING = 0.032, 3.704  # seconds into the clip
+
+
+def load_wav(path):
+    with wave.open(path) as w:
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+        if w.getnchannels() > 1:
+            a = a.reshape(-1, w.getnchannels()).mean(axis=1)
+        sr = w.getframerate()
+    if sr != SR:
+        a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * SR / sr)), np.arange(len(a)), a).astype(np.float32)
+    return a / (np.abs(a).max() + 1e-9)
 
 
 def sfx_tick(alt=False):
@@ -231,6 +245,7 @@ def mix_audio(segs, voice, total, path):
         add(vbuf, t, a)
     fx = np.zeros(n + SR, np.float32)
     whoosh, tick, tick2, ding, pop = sfx_whoosh(), sfx_tick(), sfx_tick(True), sfx_ding(), sfx_pop()
+    cd_clip = load_wav(COUNTDOWN_WAV) if os.path.exists(COUNTDOWN_WAV) else None
     for s in segs:
         if s['kind'] == 'q':
             add(fx, s['ta'], whoosh, 0.35)
@@ -238,9 +253,12 @@ def mix_audio(segs, voice, total, path):
             add(fx, s['tb'], whoosh, 0.35)
             add(fx, s['tb'] + 0.25, pop, 0.4)
             if s['tc'] is not None:
-                for j in range(TICKS):
-                    add(fx, s['tc'] + j * TICK_GAP, tick if j % 2 == 0 else tick2, 0.5)
-                add(fx, s['tr'], ding, 0.75)
+                if cd_clip is not None:
+                    add(fx, s['tc'] - CD_FIRST_TICK, cd_clip, 0.8)
+                else:
+                    for j in range(TICKS):
+                        add(fx, s['tc'] + j * TICK_GAP, tick if j % 2 == 0 else tick2, 0.5)
+                    add(fx, s['tr'], ding, 0.75)
             else:
                 add(fx, s['tb'] + 0.9, pop, 0.5)
         elif s['kind'] in ('intro', 'outro'):
