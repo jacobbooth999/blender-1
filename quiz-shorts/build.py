@@ -120,6 +120,7 @@ def build_timeline(content, vdir):
         s['tb'] = s['ta'] + 0.2 + len(va) / SR + 0.3
         voice.append((s['tb'] + 0.2, vb))
         tend_b = s['tb'] + 0.2 + len(vb) / SR
+        s['spin'] = tend_b + 0.05          # OR badge spin right after both options are said
         if q['pct']:
             k += 1
             s['num'] = (k, n_real)
@@ -412,7 +413,15 @@ def background():
     return bg
 
 
-def or_badge(base, t_since=None, countdown=None, ring=None, pulse=0.0):
+SPIN_DUR = 0.35  # measured from the reference (7.93-8.27 s)
+
+
+def ease_in_out(x):
+    x = clamp01(x)
+    return x * x * (3 - 2 * x)
+
+
+def or_badge(base, t_since=None, countdown=None, ring=None, pulse=0.0, spin=None):
     cx, cy, r = W // 2, MID, 86
     s = 1 + 0.12 * pulse
     rr = int(r * s)
@@ -425,6 +434,21 @@ def or_badge(base, t_since=None, countdown=None, ring=None, pulse=0.0):
     label = 'OR' if countdown is None else str(countdown)
     f = font(int((64 if countdown is None else 90) * s), black=True)
     d.text((c, c + 2), label, font=f, fill=(255, 255, 255), anchor='mm')
+    if spin is not None and 0 < spin < 1:
+        # like the reference: the badge orbits the screen once around a vertical axis -
+        # swings off left, passes behind (mirrored), comes back in from the right
+        th = 2 * math.pi * ease_in_out(spin)
+        x = cx - 0.62 * W * math.sin(th)
+        sx = math.cos(th)
+        w = max(2, int(layer.width * abs(sx)))
+        layer = layer.resize((w, layer.height), Image.BILINEAR)
+        if sx < 0:
+            layer = layer.transpose(Image.FLIP_LEFT_RIGHT)
+        speed = abs(math.cos(th)) * (1 - abs(2 * spin - 1)) * 2  # blur while moving fast
+        if speed > 0.2:
+            layer = layer.filter(ImageFilter.BoxBlur(int(3 * speed)))
+        base.alpha_composite(layer, (int(x - layer.width / 2), cy - c))
+        return
     base.alpha_composite(layer, (cx - c, cy - c))
 
 
@@ -490,11 +514,9 @@ def frame_q(s, t):
 
     # OR badge / countdown
     tc = s['tc']
-    pulse = 0.0
-    # the reference shows no countdown graphic: the screen holds still while the clock ticks
-    if t < s['tb'] + 0.4:
-        pulse = max(0, 1 - abs(t - (s['tb'] + 0.1)) / 0.2)
-    or_badge(base, pulse=pulse)
+    # the reference shows no countdown graphic: the badge spins once after both options,
+    # then holds still while the clock ticks
+    or_badge(base, spin=(t - s['spin']) / SPIN_DUR)
 
     # "like" gag: thumbs bounce + finger tap ring
     if tr is None and q['b']['card'] == 'like' and t > s['tb'] + 0.9:
