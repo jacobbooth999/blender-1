@@ -129,5 +129,6 @@
    ]
   }
  ],
- "voice": "omnivoice:anchor"
+ "voice": "omnivoice:anchor",
+ "music": false
 }

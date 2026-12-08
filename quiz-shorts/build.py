@@ -20,6 +20,7 @@ FONT_BLACK = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
 VOICE = 'en_US-bryce-medium'  # overridable with "voice" in content.json
 VOICE_MODEL = os.path.join(ROOT, 'build/voice', VOICE + '.onnx')
 VOICE_NAME = VOICE
+MUSIC = True  # "music": false in content.json turns the background track off
 CARD_W, CARD_H = 900, 525
 TOP_CARD_Y, TOP_LABEL_Y = 165, 830
 BOT_LABEL_Y, BOT_CARD_Y = 1095, 1240
@@ -294,7 +295,7 @@ def mix_audio(segs, voice, total, path):
                 add(fx, s['tb'] + 0.9, pop, 0.5)
         elif s['kind'] in ('intro', 'outro'):
             add(fx, s['t0'] + 0.05, whoosh, 0.4)
-    mus = music(total + 1)
+    mus = music(total + 1) if MUSIC else np.zeros(int((total + 1) * SR), np.float32)
     mus = np.pad(mus, (0, max(0, len(vbuf) - len(mus))))[: len(vbuf)]
     # duck music under voice
     env = np.abs(vbuf)
@@ -602,7 +603,8 @@ def main():
     name = sys.argv[1] if len(sys.argv) > 1 else 'jobs'
     content = json.load(open(os.path.join(ROOT, name, 'content.json')))
     os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
-    global VOICE_MODEL, VOICE_NAME
+    global VOICE_MODEL, VOICE_NAME, MUSIC
+    MUSIC = content.get('music', True)
     voice_name = content.get('voice', VOICE)
     VOICE_NAME = voice_name
     VOICE_MODEL = os.path.join(ROOT, 'build/voice', voice_name + '.onnx')
