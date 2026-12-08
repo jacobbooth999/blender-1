@@ -16,8 +16,8 @@ model = OmniVoice.from_pretrained(os.environ.get('OMNIVOICE_MODEL', 'k2-fsa/Omni
                                   dtype=torch.float32, allow_tokenizer_fallback=True)
 sr = getattr(model, 'sampling_rate', None) or 24000
 for j in jobs:
-    a = model.generate(text=j['text'], language='English', instruct=os.environ.get('OV_INSTRUCT', 'male, middle-aged, moderate pitch'),
-                       num_step=32, guidance_scale=2.0, seed=int(os.environ.get('OV_SEED', '42')))[0]
+    a = model.generate(text=j['text'], language='English', instruct=j.get('instruct') or os.environ.get('OV_INSTRUCT', 'male, middle-aged, moderate pitch'),
+                       num_step=32, guidance_scale=2.0, seed=int(j.get('seed', os.environ.get('OV_SEED', '42'))))[0]
     a = (a.detach().cpu().numpy() if hasattr(a, 'detach') else a).squeeze()
     sf.write(j['out'], a, sr, subtype='PCM_16')
     print('voiced', j['out'], round(len(a) / sr, 2), flush=True)
