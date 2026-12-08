@@ -516,7 +516,15 @@ def frame_q(s, t):
     tc = s['tc']
     # the reference shows no countdown graphic: the badge spins once after both options,
     # then holds still while the clock ticks
-    or_badge(base, spin=(t - s['spin']) / SPIN_DUR)
+    tc, tr = s['tc'], s['tr']
+    if tc is not None and tc <= t < tr:
+        # 3-2-1 inside the OR circle while the clock ticks (one number per second of ticks);
+        # each number pops in, and the badge shows OR again for the reveal
+        k = min(2, int((t - tc) / 1.0))
+        pop = max(0.0, 1 - ((t - tc) - k) / 0.25)
+        or_badge(base, countdown=3 - k, pulse=pop)
+    else:
+        or_badge(base, spin=(t - s['spin']) / SPIN_DUR)
 
     # "like" gag: thumbs bounce + finger tap ring
     if tr is None and q['b']['card'] == 'like' and t > s['tb'] + 0.9:
