@@ -51,6 +51,7 @@ def ease_in(x):
 # ---------------------------------------------------------------- voice
 OMNIVOICE_PRESETS = {  # VoiceStudio archetypes (designed voices)
     'omnivoice:game_host': ('male, middle-aged, moderate pitch', 42),
+    'omnivoice:anchor': ('male, middle-aged, moderate pitch, american accent', 42),
 }
 
 
