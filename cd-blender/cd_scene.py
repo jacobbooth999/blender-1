@@ -23,7 +23,7 @@ DISC_T = 0.0012
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default="frames/")
 ap.add_argument("--cover", default=None)
-ap.add_argument("--artist", default="Your Artist")
+ap.add_argument("--artist", default="Peak")
 ap.add_argument("--credit", default="yourname")
 ap.add_argument("--samples", type=int, default=96)
 ap.add_argument("--res", type=int, default=100, help="resolution percentage of 1920x1080")
@@ -94,9 +94,10 @@ def make_label(path_png):
     # artist name, curved, red
     txt = Image.new("L", (N, N), 0)
     td = ImageDraw.Draw(txt)
-    font = ImageFont.truetype(FONT_BOLD, int(U * 0.15))
     text = args.artist.upper()
-    rr, step = U * 0.79, 0.12
+    short = len(text) <= 6  # short names print bigger and more spaced out
+    font = ImageFont.truetype(FONT_BOLD, int(U * (0.22 if short else 0.15)))
+    rr, step = U * (0.77 if short else 0.79), (0.21 if short else 0.12)
     span = step * len(text)
     for i, ch in enumerate(text):
         an = -math.pi / 2 - span / 2 + step * (i + 0.5)
