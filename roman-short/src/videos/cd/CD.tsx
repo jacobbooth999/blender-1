@@ -10,7 +10,8 @@ import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 export type CDProps = { cover?: string; artist: string; credit: string; secondsPerTurn: number };
-export const CD_FRAMES = 30 * 12;
+export const LOOP = 12; // seconds; the clip is one seamless loop
+export const CD_FRAMES = 30 * LOOP;
 
 const TEX = 1024;
 // Real CD proportions, as a fraction of the outer radius (60 mm).
@@ -251,10 +252,13 @@ const Post: React.FC = () => {
 
 const Scene: React.FC<{ surf: { color: THREE.Texture; orm: THREE.Texture }; t: number; secondsPerTurn: number }> = ({ surf, t, secondsPerTurn }) => {
   const m = useMaterials(surf);
-  const angle = -(t / secondsPerTurn) * Math.PI * 2;
-  const tiltY = -0.34 + Math.sin(t * 0.8) * 0.1;
-  const tiltX = 0.05 + Math.sin(t * 0.6) * 0.06;
-  const bob = Math.sin(t * 1.1) * 0.04;
+  // Every motion completes whole cycles in LOOP seconds, so the clip loops seamlessly.
+  const w = (Math.PI * 2) / LOOP;
+  const turns = Math.max(1, Math.round(LOOP / secondsPerTurn));
+  const angle = -t * w * turns;
+  const tiltY = -0.34 + Math.sin(t * w * 1) * 0.1;
+  const tiltX = 0.05 + Math.sin(t * w * 1 + 1.3) * 0.06;
+  const bob = Math.sin(t * w * 2) * 0.04;
   return (
     <group position={[2.55, bob, 0]} rotation={[tiltX, tiltY, 0]}>
       <Case mat={m.plastic} />
